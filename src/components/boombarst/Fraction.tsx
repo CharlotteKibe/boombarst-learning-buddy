@@ -1,0 +1,82 @@
+import type { CSSProperties } from "react";
+
+import type { Fraction, ShapeSpec } from "@/lib/fractions";
+import { cn } from "@/lib/utils";
+
+export function FractionLabel({ value, className }: { value: Fraction; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex flex-col items-center font-display font-bold leading-none",
+        className,
+      )}
+    >
+      <span>{value[0]}</span>
+      <span aria-hidden className="my-1 h-1 w-[1.3em] rounded-full bg-current" />
+      <span>{value[1]}</span>
+      <span className="sr-only">
+        {value[0]} out of {value[1]}
+      </span>
+    </span>
+  );
+}
+
+const line: CSSProperties = { stroke: "var(--ink)", strokeWidth: 3, strokeLinejoin: "round" };
+
+export function FractionShape({
+  spec,
+  color = "coral",
+  className,
+}: {
+  spec: ShapeSpec;
+  color?: string;
+  className?: string;
+}) {
+  const on: CSSProperties = { ...line, fill: `var(--${color})` };
+  const off: CSSProperties = { ...line, fill: "var(--card)" };
+
+  if (spec.type === "bar") {
+    const w = 180 / spec.parts;
+    return (
+      <svg viewBox="0 0 200 90" className={cn("w-full", className)} aria-hidden>
+        {Array.from({ length: spec.parts }, (_, i) => (
+          <rect
+            key={i}
+            x={10 + i * w}
+            y={15}
+            width={w}
+            height={60}
+            rx={i === 0 || i === spec.parts - 1 ? 10 : 2}
+            style={i < spec.shaded ? on : off}
+          />
+        ))}
+      </svg>
+    );
+  }
+
+  const cx = 100;
+  const cy = 100;
+  const r = 85;
+  const pt = (deg: number) => {
+    const rad = (deg * Math.PI) / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  };
+  return (
+    <svg viewBox="0 0 200 200" className={cn("w-full", className)} aria-hidden>
+      {Array.from({ length: spec.parts }, (_, i) => {
+        const a1 = -90 + (i * 360) / spec.parts;
+        const a2 = -90 + ((i + 1) * 360) / spec.parts;
+        const [x1, y1] = pt(a1);
+        const [x2, y2] = pt(a2);
+        const large = a2 - a1 > 180 ? 1 : 0;
+        return (
+          <path
+            key={i}
+            d={`M${cx} ${cy} L${x1} ${y1} A${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`}
+            style={i < spec.shaded ? on : off}
+          />
+        );
+      })}
+    </svg>
+  );
+}
