@@ -16,8 +16,8 @@ import { SESSION_LIMIT_SECONDS, remainingSeconds } from "./session";
  * Closing or refreshing the tab wipes the session ("Zero Data Stored").
  */
 
-export type SubjectId = "math" | "science" | "kiswahili" | "english";
-export type TopicId = "fractions" | "addition" | "subtraction" | "numberlines";
+export type SubjectId = "math" | "science" | "socialstudies" | "kiswahili";
+export type TopicId = "fractions" | "placevalue" | "numberlines";
 export interface HelpEvent {
   id: number;
   kind: "leaf" | "shield";
@@ -54,6 +54,9 @@ interface TimerState {
   remaining: number;
   elapsed: number;
   started: boolean;
+  paused: boolean;
+  pause: () => void;
+  resume: () => void;
   restart: () => void;
 }
 
@@ -73,6 +76,9 @@ export function BoomProvider({ children }: { children: ReactNode }) {
   // Timer: starts after hydration so server and client both render 30:00 first.
   const [startedAt, setStartedAt] = useState<number | null>(null);
   const [now, setNow] = useState(0);
+  // Pausing (green leaf / red shield) stops the countdown.
+  const [pausedAt, setPausedAt] = useState<number | null>(null);
+  const [pausedTotal, setPausedTotal] = useState(0);
   useEffect(() => {
     const t = Date.now();
     setStartedAt(t);
@@ -92,6 +98,19 @@ export function BoomProvider({ children }: { children: ReactNode }) {
     const t = Date.now();
     setStartedAt(t);
     setNow(t);
+    setPausedAt(null);
+    setPausedTotal(0);
+  }, []);
+
+  const pause = useCallback(() => {
+    setPausedAt((p) => p ?? Date.now());
+  }, []);
+
+  const resume = useCallback(() => {
+    setPausedAt((p) => {
+      if (p !== null) setPausedTotal((total) => total + (Date.now() - p));
+      return null;
+    });
   }, []);
 
   const resetAll = useCallback(() => {
@@ -129,15 +148,20 @@ export function BoomProvider({ children }: { children: ReactNode }) {
     [look, name, voice, buddyReady, subject, topic, practice, helpEvents, addHelpEvent, resetAll],
   );
 
-  const remaining = startedAt === null ? SESSION_LIMIT_SECONDS : remainingSeconds(startedAt, now);
+  const pausedMs = pausedTotal + (pausedAt !== null ? Math.max(0, now - pausedAt) : 0);
+  const remaining =
+    startedAt === null ? SESSION_LIMIT_SECONDS : remainingSeconds(startedAt, now, pausedMs);
   const timer = useMemo<TimerState>(
     () => ({
       remaining,
       elapsed: SESSION_LIMIT_SECONDS - remaining,
       started: startedAt !== null,
+      paused: pausedAt !== null,
+      pause,
+      resume,
       restart,
     }),
-    [remaining, startedAt, restart],
+    [remaining, startedAt, pausedAt, pause, resume, restart],
   );
 
   return (

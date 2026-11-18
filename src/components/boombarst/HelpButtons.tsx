@@ -1,24 +1,36 @@
-import { Leaf, Shield } from "lucide-react";
+import { Leaf, Pause, Shield } from "lucide-react";
 import { useState } from "react";
 
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { useBoom } from "@/lib/boom-store";
+import { useBoom, useSessionTimer } from "@/lib/boom-store";
 import { cn } from "@/lib/utils";
 
 import { KidButton } from "./KidButton";
 
 interface Props {
   where: string;
-  highlight?: boolean;
+  /** Which button should pulse to catch the child's eye right now. */
+  pulse?: { leaf?: boolean; shield?: boolean };
+  /** Called when a button pauses the lesson (e.g. to stop the buddy talking). */
+  onPause?: () => void;
 }
 
-export function HelpButtons({ where, highlight = false }: Props) {
+export function HelpButtons({ where, pulse = {}, onPause }: Props) {
   const { addHelpEvent } = useBoom();
+  const { pause, resume } = useSessionTimer();
   const [open, setOpen] = useState<null | "leaf" | "shield">(null);
 
   const press = (kind: "leaf" | "shield") => {
     addHelpEvent(kind, where);
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    onPause?.();
+    pause();
     setOpen(kind);
+  };
+
+  const close = () => {
+    setOpen(null);
+    resume();
   };
 
   return (
@@ -29,12 +41,12 @@ export function HelpButtons({ where, highlight = false }: Props) {
             type="button"
             onClick={() => press("leaf")}
             className="group flex flex-col items-center gap-1"
-            aria-label="Ask a grown-up nearby for help"
+            aria-label="Pause and ask a grown-up nearby for help"
           >
             <span
               className={cn(
-                "chunky grid size-16 place-items-center rounded-full bg-leaf text-on-color [--chunk:var(--leaf-shade)] sm:size-20",
-                highlight && "animate-pulse-ring text-leaf",
+                "chunky grid size-16 place-items-center rounded-full bg-leaf [--chunk:var(--leaf-shade)] sm:size-20",
+                pulse.leaf && "animate-attention text-leaf",
               )}
             >
               <Leaf className="size-8 text-on-color sm:size-10" strokeWidth={2.5} />
@@ -45,12 +57,12 @@ export function HelpButtons({ where, highlight = false }: Props) {
             type="button"
             onClick={() => press("shield")}
             className="group flex flex-col items-center gap-1"
-            aria-label="I don't feel safe – tell a trusted helper"
+            aria-label="I don't feel safe – connect me with someone who can help"
           >
             <span
               className={cn(
-                "chunky grid size-16 place-items-center rounded-full bg-shield text-on-color [--chunk:var(--shield-shade)] sm:size-20",
-                highlight && "animate-pulse-ring text-shield",
+                "chunky grid size-16 place-items-center rounded-full bg-shield [--chunk:var(--shield-shade)] sm:size-20",
+                pulse.shield && "animate-attention text-shield",
               )}
             >
               <Shield className="size-8 text-on-color sm:size-10" strokeWidth={2.5} />
@@ -60,7 +72,7 @@ export function HelpButtons({ where, highlight = false }: Props) {
         </div>
       </div>
 
-      <Dialog open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
+      <Dialog open={open !== null} onOpenChange={(o) => !o && close()}>
         <DialogContent className="max-w-md rounded-3xl border-4 border-border bg-card p-8 text-center">
           <div
             className={cn(
@@ -71,24 +83,24 @@ export function HelpButtons({ where, highlight = false }: Props) {
             {open === "shield" ? (
               <Shield className="size-12 text-on-color" strokeWidth={2.5} />
             ) : (
-              <Leaf className="size-12 text-on-color" strokeWidth={2.5} />
+              <Pause className="size-12 text-on-color" strokeWidth={2.5} />
             )}
           </div>
           <DialogTitle className="mt-4 font-display text-3xl font-bold text-ink">
-            {open === "shield" ? "You did the right thing." : "A grown-up is coming!"}
+            {open === "shield" ? "Help is on the way." : "Lesson paused"}
           </DialogTitle>
           <DialogDescription className="text-lg text-ink/80">
             {open === "shield"
-              ? "A trusted helper has been told right away. Take a deep breath. Help is on the way."
-              : "Stay right here. A grown-up nearby will come and help you with your lesson."}
+              ? "We're connecting you with someone who can help right away. You did the right thing."
+              : "Ask a grown-up close by for help. The clock is stopped until you come back."}
           </DialogDescription>
           <KidButton
             variant={open === "shield" ? "shield" : "leaf"}
             size="lg"
             className="mx-auto mt-4"
-            onClick={() => setOpen(null)}
+            onClick={close}
           >
-            Okay!
+            {open === "shield" ? "Okay" : "Keep going!"}
           </KidButton>
         </DialogContent>
       </Dialog>

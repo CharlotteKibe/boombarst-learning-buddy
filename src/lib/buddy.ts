@@ -3,7 +3,7 @@ export type HairColor = "black" | "brown" | "ginger" | "golden";
 export type Outfit = "tee" | "hoodie" | "dress" | "jersey";
 export type OutfitColor = "coral" | "sky" | "leaf" | "sunny" | "berry";
 export type Extra = "none" | "cap" | "crown" | "glasses" | "bow" | "headphones";
-export type VoiceId = "warm" | "cheerful" | "calm";
+export type VoiceId = "warm" | "cheerful" | "calm" | "sweet" | "bubbly" | "gentle";
 
 export interface BuddyLook {
   skin: 1 | 2 | 3 | 4 | 5;
@@ -59,10 +59,23 @@ export const EXTRAS: { id: Extra; label: string }[] = [
   { id: "headphones", label: "Headphones" },
 ];
 
-export const VOICES: { id: VoiceId; label: string; hint: string; pitch: number; rate: number }[] = [
-  { id: "warm", label: "Warm", hint: "Like a cozy hug", pitch: 1.05, rate: 0.92 },
-  { id: "cheerful", label: "Cheerful", hint: "Bouncy and bright", pitch: 1.45, rate: 1.05 },
-  { id: "calm", label: "Calm", hint: "Soft and slow", pitch: 0.9, rate: 0.8 },
+export type VoiceKind = "boy" | "girl";
+export interface VoiceOption {
+  id: VoiceId;
+  kind: VoiceKind;
+  label: string;
+  hint: string;
+  pitch: number;
+  rate: number;
+}
+
+export const VOICES: VoiceOption[] = [
+  { id: "warm", kind: "boy", label: "Warm", hint: "Like a cozy hug", pitch: 1.0, rate: 0.92 },
+  { id: "cheerful", kind: "boy", label: "Cheerful", hint: "Bouncy and bright", pitch: 1.2, rate: 1.02 },
+  { id: "calm", kind: "boy", label: "Calm", hint: "Soft and slow", pitch: 0.9, rate: 0.82 },
+  { id: "sweet", kind: "girl", label: "Sweet", hint: "Kind and caring", pitch: 1.2, rate: 0.92 },
+  { id: "bubbly", kind: "girl", label: "Bubbly", hint: "Happy and giggly", pitch: 1.4, rate: 1.04 },
+  { id: "gentle", kind: "girl", label: "Gentle", hint: "Quiet and soothing", pitch: 1.08, rate: 0.84 },
 ];
 
 export const BUDDY_NAMES = ["Zuri", "Juma", "Nia", "Bobo", "Kito"];

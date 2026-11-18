@@ -63,7 +63,14 @@ const TABS: { id: Tab; label: string; icon: typeof Mic; color: string }[] = [
   { id: "clothes", label: "Clothes", icon: Shirt, color: "bg-mint" },
   { id: "extras", label: "Extras", icon: Crown, color: "bg-berry/40" },
 ];
-const VOICE_ICONS: Record<VoiceId, typeof Mic> = { warm: Heart, cheerful: Sun, calm: Moon };
+const VOICE_ICONS: Record<VoiceId, typeof Mic> = {
+  warm: Heart,
+  cheerful: Sun,
+  calm: Moon,
+  sweet: Flower2,
+  bubbly: Sparkles,
+  gentle: Cloud,
+};
 
 function Tile({
   selected,
@@ -233,30 +240,43 @@ function BuddyBuilder() {
           </div>
 
           <div className="mt-6 min-h-[320px] space-y-6">
-            {tab === "voice" && (
-              <div className="grid gap-3 sm:grid-cols-3">
-                {VOICES.map((v) => {
-                  const Icon = VOICE_ICONS[v.id];
-                  return (
-                    <Tile
-                      key={v.id}
-                      selected={voice === v.id}
-                      onClick={() => pickVoice(v.id)}
-                      label={`${v.label} voice`}
-                      className="py-5"
-                    >
-                      <span className="grid size-14 place-items-center rounded-full bg-sky/30">
-                        <Icon className="size-8 text-sky-shade" />
-                      </span>
-                      <span className="text-xl">{v.label}</span>
-                      <span className="font-sans text-sm font-semibold text-muted-foreground">
-                        {v.hint}
-                      </span>
-                    </Tile>
-                  );
-                })}
-              </div>
-            )}
+            {tab === "voice" &&
+              (["girl", "boy"] as const).map((kind) => (
+                <Group key={kind} title={kind === "girl" ? "Girl voices" : "Boy voices"}>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {VOICES.filter((v) => v.kind === kind).map((v) => {
+                      const Icon = VOICE_ICONS[v.id];
+                      return (
+                        <Tile
+                          key={v.id}
+                          selected={voice === v.id}
+                          onClick={() => pickVoice(v.id)}
+                          label={`${v.label} ${kind} voice`}
+                          className="py-4"
+                        >
+                          <span
+                            className={cn(
+                              "grid size-12 place-items-center rounded-full",
+                              kind === "girl" ? "bg-berry/25" : "bg-sky/30",
+                            )}
+                          >
+                            <Icon
+                              className={cn(
+                                "size-7",
+                                kind === "girl" ? "text-berry-shade" : "text-sky-shade",
+                              )}
+                            />
+                          </span>
+                          <span className="text-xl">{v.label}</span>
+                          <span className="font-sans text-sm font-semibold text-muted-foreground">
+                            {v.hint}
+                          </span>
+                        </Tile>
+                      );
+                    })}
+                  </div>
+                </Group>
+              ))}
 
             {tab === "face" && (
               <Group title="Skin color">

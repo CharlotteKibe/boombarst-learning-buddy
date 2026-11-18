@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Clock, ShieldCheck } from "lucide-react";
+import { Clock, Pause, ShieldCheck } from "lucide-react";
 
 import { useSessionTimer } from "@/lib/boom-store";
 import { formatClock } from "@/lib/session";
@@ -29,7 +29,7 @@ export function PrivacyBadge({ className }: { className?: string }) {
 }
 
 function SessionTimer() {
-  const { remaining } = useSessionTimer();
+  const { remaining, paused } = useSessionTimer();
   const low = remaining <= 5 * 60;
   return (
     <div
@@ -40,14 +40,22 @@ function SessionTimer() {
         low ? "bg-coral text-on-color" : "bg-sunny text-ink",
       )}
     >
-      <Clock className={cn("size-6", low && "animate-wiggle")} />
+      {paused ? (
+        <Pause className="size-6" />
+      ) : (
+        <Clock className={cn("size-6", low && "animate-wiggle")} />
+      )}
       <span className="font-display text-2xl font-bold tabular-nums leading-none">
         {formatClock(remaining)}
       </span>
       <span className="hidden text-xs font-bold uppercase leading-tight sm:block">
-        time
-        <br />
-        left
+        {paused ? "paused" : (
+          <>
+            time
+            <br />
+            left
+          </>
+        )}
       </span>
     </div>
   );

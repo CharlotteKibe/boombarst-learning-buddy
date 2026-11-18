@@ -71,6 +71,9 @@
   --animate-pulse-ring: pulse-ring 1.6s ease-out infinite;
   --animate-float-slow: float-slow 9s ease-in-out infinite;
   --animate-point: point 1s ease-in-out infinite;
+  --animate-attention: attention 0.9s ease-in-out infinite;
+  --animate-burst: burst 0.75s ease-out forwards;
+  --animate-hop: hop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
 
   @keyframes bob {
     0%, 100% { transform: translateY(0) rotate(-1deg); }
@@ -92,6 +95,24 @@
   @keyframes float-slow {
     0%, 100% { transform: translate(0, 0) scale(1); }
     50% { transform: translate(14px, -18px) scale(1.06); }
+  }
+  @keyframes attention {
+    0%, 100% {
+      transform: scale(1);
+      box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 60%, transparent);
+    }
+    50% {
+      transform: scale(1.14);
+      box-shadow: 0 0 0 16px color-mix(in oklab, currentColor 0%, transparent);
+    }
+  }
+  @keyframes burst {
+    0% { opacity: 1; transform: rotate(var(--a)) translateY(0) scale(1); }
+    100% { opacity: 0; transform: rotate(var(--a)) translateY(-90px) scale(0.3); }
+  }
+  @keyframes hop {
+    0%, 100% { transform: translateY(0) scale(1); }
+    40% { transform: translateY(-22px) scale(1.04); }
   }
   @keyframes point {
     0%, 100% { transform: translateY(0); }
@@ -219,6 +240,17 @@
   animation: talk 0.28s ease-in-out infinite alternate;
   transform-box: fill-box;
   transform-origin: center;
+}
+
+@utility avatar-wave {
+  animation: wave 0.9s ease-in-out infinite;
+  transform-box: view-box;
+  transform-origin: 162px 170px;
+}
+
+@keyframes wave {
+  0%, 100% { transform: rotate(-142deg); }
+  50% { transform: rotate(-172deg); }
 }
 
 @keyframes blink {

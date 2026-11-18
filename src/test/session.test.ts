@@ -21,3 +21,10 @@ describe("30-minute session cap", () => {
     expect(remainingSeconds(0, 40 * 60_000)).toBe(0);
   });
 });
+
+describe("green leaf pauses the lesson", () => {
+  it("does not count paused time against the 30 minutes", () => {
+    // 10 minutes passed, 4 of them paused → only 6 minutes used.
+    expect(formatClock(remainingSeconds(0, 10 * 60_000, 4 * 60_000))).toBe("24:00");
+  });
+});
