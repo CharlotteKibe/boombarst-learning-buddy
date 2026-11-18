@@ -1,7 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
+  Cloud,
   Crown,
+  Flower2,
+  Sparkles,
   Dices,
   Heart,
   Mic,

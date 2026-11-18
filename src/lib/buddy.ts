@@ -71,11 +71,25 @@ export interface VoiceOption {
 
 export const VOICES: VoiceOption[] = [
   { id: "warm", kind: "boy", label: "Warm", hint: "Like a cozy hug", pitch: 1.0, rate: 0.92 },
-  { id: "cheerful", kind: "boy", label: "Cheerful", hint: "Bouncy and bright", pitch: 1.2, rate: 1.02 },
+  {
+    id: "cheerful",
+    kind: "boy",
+    label: "Cheerful",
+    hint: "Bouncy and bright",
+    pitch: 1.2,
+    rate: 1.02,
+  },
   { id: "calm", kind: "boy", label: "Calm", hint: "Soft and slow", pitch: 0.9, rate: 0.82 },
   { id: "sweet", kind: "girl", label: "Sweet", hint: "Kind and caring", pitch: 1.2, rate: 0.92 },
   { id: "bubbly", kind: "girl", label: "Bubbly", hint: "Happy and giggly", pitch: 1.4, rate: 1.04 },
-  { id: "gentle", kind: "girl", label: "Gentle", hint: "Quiet and soothing", pitch: 1.08, rate: 0.84 },
+  {
+    id: "gentle",
+    kind: "girl",
+    label: "Gentle",
+    hint: "Quiet and soothing",
+    pitch: 1.08,
+    rate: 0.84,
+  },
 ];
 
 export const BUDDY_NAMES = ["Zuri", "Juma", "Nia", "Bobo", "Kito"];

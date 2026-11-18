@@ -22,7 +22,8 @@ export function HelpButtons({ where, pulse = {}, onPause }: Props) {
 
   const press = (kind: "leaf" | "shield") => {
     addHelpEvent(kind, where);
-    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (typeof window !== "undefined" && "speechSynthesis" in window)
+      window.speechSynthesis.cancel();
     onPause?.();
     pause();
     setOpen(kind);

@@ -8,7 +8,6 @@ import {
   ChartPie,
   FlaskConical,
   MessageCircleHeart,
-  Minus,
   MoveHorizontal,
   Plus,
 } from "lucide-react";
@@ -60,13 +59,18 @@ const SUBJECTS: {
     icon: MessageCircleHeart,
     variant: "leaf",
   },
-  { id: "english", label: "English", hint: "Words & stories", icon: BookOpen, variant: "sunny" },
+  {
+    id: "socialstudies",
+    label: "Social Studies",
+    hint: "People & places",
+    icon: BookOpen,
+    variant: "sunny",
+  },
 ];
 
 const TOPICS: { id: TopicId; label: string; icon: typeof Plus; tint: string }[] = [
   { id: "fractions", label: "Fractions", icon: ChartPie, tint: "bg-coral text-on-color" },
-  { id: "addition", label: "Addition", icon: Plus, tint: "bg-leaf text-on-color" },
-  { id: "subtraction", label: "Subtraction", icon: Minus, tint: "bg-sky text-ink" },
+  { id: "placevalue", label: "Place Value", icon: Plus, tint: "bg-leaf text-on-color" },
   { id: "numberlines", label: "Number lines", icon: MoveHorizontal, tint: "bg-sunny text-ink" },
 ];
 
@@ -261,7 +265,7 @@ function Lesson() {
 
       <HelpButtons
         where={step === "intro" ? "Lesson · Fractions" : "Lesson"}
-        highlight={step === "intro"}
+        pulse={{ leaf: step === "intro", shield: step === "intro" }}
       />
     </main>
   );

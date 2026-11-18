@@ -47,12 +47,11 @@ const SUBJECT_LABEL = {
   math: "Math",
   science: "Science",
   kiswahili: "Kiswahili",
-  english: "English",
+  socialstudies: "Social Studies",
 } as const;
 const TOPIC_LABEL = {
   fractions: "Fractions",
-  addition: "Addition",
-  subtraction: "Subtraction",
+  placevalue: "Place Value",
   numberlines: "Number lines",
 } as const;
 

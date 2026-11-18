@@ -162,10 +162,13 @@ export function BuddyAvatar({
           <circle cx="84" cy="100" r="1.6" style={fill("eye-white")} />
           <circle cx="122" cy="100" r="1.6" style={fill("eye-white")} />
         </g>
-        <path d="M99 108 Q103 116 97 118" style={{
+        <path
+          d="M99 108 Q103 116 97 118"
+          style={{
             ...stroke(`skin-${look.skin}`, 3),
             stroke: `color-mix(in oklab, var(--skin-${look.skin}) 70%, var(--ink))`,
-          }} />
+          }}
+        />
         <circle cx="68" cy="122" r="7" style={fill("cheek")} opacity={0.4} />
         <circle cx="132" cy="122" r="7" style={fill("cheek")} opacity={0.4} />
         {talking ? (

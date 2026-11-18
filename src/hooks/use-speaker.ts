@@ -2,8 +2,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { VOICES, type VoiceId, type VoiceKind } from "@/lib/buddy";
 
-const FEMALE = /female|woman|samantha|victoria|karen|moira|tessa|fiona|zira|susan|hazel|serena|allison|\bava\b|libby|sonia|jenny|aria|natasha|google us english|google uk english female/i;
-const MALE = /\bmale\b|\bman\b|daniel|alex\b|fred|david|mark\b|george|rishi|arthur|aaron|ryan|guy\b|thomas|google uk english male/i;
+const FEMALE =
+  /female|woman|samantha|victoria|karen|moira|tessa|fiona|zira|susan|hazel|serena|allison|\bava\b|libby|sonia|jenny|aria|natasha|google us english|google uk english female/i;
+const MALE =
+  /\bmale\b|\bman\b|daniel|alex\b|fred|david|mark\b|george|rishi|arthur|aaron|ryan|guy\b|thomas|google uk english male/i;
 
 function pickSystemVoice(voices: SpeechSynthesisVoice[], kind: VoiceKind) {
   const english = voices.filter((v) => /^en/i.test(v.lang));
@@ -39,7 +41,8 @@ export function useSpeaker() {
   const stop = useCallback(() => {
     run.current++;
     clearTimers();
-    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    if (typeof window !== "undefined" && "speechSynthesis" in window)
+      window.speechSynthesis.cancel();
     setSpeaking(false);
   }, []);
 
@@ -76,9 +79,12 @@ export function useSpeaker() {
     );
     // If speech never actually starts (no voices), end after the estimated duration.
     timers.current.push(
-      window.setTimeout(() => {
-        if (!realStart) finish();
-      }, (text.length / cps) * 1000 + 400),
+      window.setTimeout(
+        () => {
+          if (!realStart) finish();
+        },
+        (text.length / cps) * 1000 + 400,
+      ),
     );
 
     if (!("speechSynthesis" in window)) return;

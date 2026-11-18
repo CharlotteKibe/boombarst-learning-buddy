@@ -49,7 +49,9 @@ function SessionTimer() {
         {formatClock(remaining)}
       </span>
       <span className="hidden text-xs font-bold uppercase leading-tight sm:block">
-        {paused ? "paused" : (
+        {paused ? (
+          "paused"
+        ) : (
           <>
             time
             <br />
