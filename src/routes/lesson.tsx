@@ -1,22 +1,9 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
-import {
-  ArrowDown,
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Calculator,
-  ChartPie,
-  FlaskConical,
-  MessageCircleHeart,
-  MoveHorizontal,
-  Plus,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ChevronDown, Lock, ThumbsUp, Volume2 } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { BuddyAvatar } from "@/components/boombarst/BuddyAvatar";
 import { HelpButtons } from "@/components/boombarst/HelpButtons";
-import { KidButton } from "@/components/boombarst/KidButton";
-import { SpeechBubble } from "@/components/boombarst/SpeechBubble";
 import { useSpeaker } from "@/hooks/use-speaker";
 import { useBoom, type SubjectId, type TopicId } from "@/lib/boom-store";
 import { cn } from "@/lib/utils";
@@ -28,13 +15,13 @@ export const Route = createFileRoute("/lesson")({
       {
         name: "description",
         content:
-          "Pick a subject and a topic with your learning buddy: Math, Science, Kiswahili or English.",
+          "Say hi to your learning buddy, then pick a subject and topic: Math, Science, Social Studies or Kiswahili.",
       },
       { property: "og:title", content: "Lesson time — Boombarst" },
       {
         property: "og:description",
         content:
-          "Pick a subject and a topic with your learning buddy: Math, Science, Kiswahili or English.",
+          "Say hi to your learning buddy, then pick a subject and topic: Math, Science, Social Studies or Kiswahili.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -43,230 +30,332 @@ export const Route = createFileRoute("/lesson")({
   component: Lesson,
 });
 
-const SUBJECTS: {
-  id: SubjectId;
-  label: string;
-  hint: string;
-  icon: typeof Calculator;
-  variant: "coral" | "sky" | "leaf" | "sunny";
-}[] = [
-  { id: "math", label: "Math", hint: "Numbers & shapes", icon: Calculator, variant: "coral" },
-  { id: "science", label: "Science", hint: "How things work", icon: FlaskConical, variant: "sky" },
-  {
-    id: "kiswahili",
-    label: "Kiswahili",
-    hint: "Habari yako?",
-    icon: MessageCircleHeart,
-    variant: "leaf",
-  },
-  {
-    id: "socialstudies",
-    label: "Social Studies",
-    hint: "People & places",
-    icon: BookOpen,
-    variant: "sunny",
-  },
+const WELCOME =
+  "Hi friend! If you ever feel stuck during our lesson and want help from a grown-up close by, just tap the green leaf button—it pauses our lesson so you can ask them. And if you ever find yourself somewhere you don’t feel safe, tap the red shield button to connect with someone who can help right away. These buttons will stay right at the bottom of your screen whenever you need them. Now, if you're ready to dive into our fun learning session, give me a thumbs-up by pressing the orange thumbs-up button, and we'll pick our next adventure.";
+
+// Where in the welcome each button is mentioned, so it can pulse right then.
+const MARK = {
+  leaf: WELCOME.indexOf("green leaf"),
+  leafEnd: WELCOME.indexOf("And if you ever"),
+  shield: WELCOME.indexOf("red shield"),
+  both: WELCOME.indexOf("These buttons"),
+  bothEnd: WELCOME.indexOf("Now, if"),
+  thumb: WELCOME.indexOf("thumbs-up"),
+};
+
+const SUBJECTS: { id: SubjectId; label: string; emoji: string; tint: string }[] = [
+  { id: "math", label: "Math", emoji: "🔢", tint: "bg-coral/15" },
+  { id: "science", label: "Science", emoji: "🔬", tint: "bg-sky/25" },
+  { id: "socialstudies", label: "Social Studies", emoji: "🌍", tint: "bg-mint" },
+  { id: "kiswahili", label: "Kiswahili", emoji: "🗣️", tint: "bg-sunny/40" },
 ];
 
-const TOPICS: { id: TopicId; label: string; icon: typeof Plus; tint: string }[] = [
-  { id: "fractions", label: "Fractions", icon: ChartPie, tint: "bg-coral text-on-color" },
-  { id: "placevalue", label: "Place Value", icon: Plus, tint: "bg-leaf text-on-color" },
-  { id: "numberlines", label: "Number lines", icon: MoveHorizontal, tint: "bg-sunny text-ink" },
+const TOPICS: { id: TopicId; label: string; emoji: string; tint: string; ready: boolean }[] = [
+  { id: "fractions", label: "Fractions", emoji: "🍕", tint: "bg-sunny/40", ready: true },
+  { id: "placevalue", label: "Place Value", emoji: "🧮", tint: "bg-sky/25", ready: false },
+  { id: "numberlines", label: "Number lines", emoji: "📏", tint: "bg-mint", ready: false },
 ];
 
-const INTRO =
-  "Hi friend! Before we start, look at the two buttons at the bottom of your screen. If you ever feel stuck and want help with your lesson, tap the green leaf button to ask a grown-up nearby. And if you are ever in a place where you don’t feel safe, tap the red shield button—a trusted helper will be notified right away!";
-
-type Step = "subject" | "topic" | "intro";
+const BURST_COLORS = ["bg-sunny", "bg-sky", "bg-leaf", "bg-berry", "bg-coral"];
 
 function Lesson() {
-  const { look, name, voice, subject, setSubject, topic, setTopic } = useBoom();
-  const { speak, speaking } = useSpeaker();
-  const [step, setStep] = useState<Step>(
-    subject === "math" && topic === "fractions"
-      ? "intro"
-      : subject === "math"
-        ? "topic"
-        : "subject",
-  );
-  const [line, setLine] = useState(
-    step === "intro"
-      ? INTRO
-      : step === "topic"
-        ? "What topic are we on?"
-        : "What subject are we learning today?",
-  );
+  const { look, name, voice, subject, setSubject, setTopic } = useBoom();
+  const { speak, stop, speaking } = useSpeaker();
+  const navigate = useNavigate();
 
-  // Say the question when the screen opens.
+  const [step, setStep] = useState<"welcome" | "choose">("welcome");
+  const [cursor, setCursor] = useState(-1);
+  const [blocked, setBlocked] = useState(false);
+  const [burst, setBurst] = useState(0);
+  const [hop, setHop] = useState(0);
+  const [subjectOpen, setSubjectOpen] = useState(false);
+  const [topicOpen, setTopicOpen] = useState(false);
+  const [picked, setPicked] = useState<SubjectId | null>(null);
+  const timers = useRef<number[]>([]);
+
+  const later = (fn: () => void, ms: number) => {
+    timers.current.push(window.setTimeout(fn, ms));
+  };
+
+  const sayWelcome = () => {
+    setBlocked(false);
+    speak(WELCOME, voice, {
+      onProgress: (i) => setCursor((c) => Math.max(c, i)),
+      onBlocked: () => setBlocked(true),
+    });
+  };
+
   useEffect(() => {
-    const t = window.setTimeout(() => speak(line, voice), 300);
-    return () => window.clearTimeout(t);
+    later(sayWelcome, 400);
+    const pending = timers.current;
+    return () => pending.forEach((t) => window.clearTimeout(t));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const say = (text: string) => {
-    setLine(text);
-    speak(text, voice);
+  const say = (text: string) => speak(text, voice);
+
+  const thumbsUp = () => {
+    stop();
+    setCursor(WELCOME.length);
+    setBurst((b) => b + 1);
+    setHop((h) => h + 1);
+    say("Yay! Let's go!");
+    later(() => {
+      setStep("choose");
+      setSubjectOpen(true);
+      say("What are we learning today?");
+    }, 900);
   };
 
   const chooseSubject = (id: SubjectId, label: string) => {
-    setSubject(id);
-    if (id === "math") {
-      setStep("topic");
-      say("Math! Great choice. What topic are we on?");
-    } else {
+    if (id !== "math") {
       say(`Ooh, ${label}! That one is coming soon. Let's try Math today!`);
+      return;
     }
+    setPicked(id);
+    setSubject(id);
+    setSubjectOpen(false);
+    setHop((h) => h + 1);
+    later(() => {
+      setTopicOpen(true);
+      say("Math! Great choice. What topic are we on?");
+    }, 350);
+    say("Math!");
   };
 
-  const chooseTopic = (id: TopicId, label: string) => {
+  const chooseTopic = (id: TopicId) => {
     setTopic(id);
-    if (id === "fractions") {
-      setStep("intro");
-      say(INTRO);
-    } else {
-      say(`${label} is coming soon! Let's try Fractions today.`);
-    }
+    setTopicOpen(false);
+    setHop((h) => h + 1);
+    say("Fractions! Let's go practice!");
+    later(() => navigate({ to: "/practice" }), 1600);
   };
 
-  const back = () => {
-    if (step === "intro") {
-      setStep("topic");
-      say("What topic are we on?");
-    } else {
-      setStep("subject");
-      say("What subject are we learning today?");
-    }
-  };
+  // Pulses follow what the buddy is saying right now.
+  const welcomeDone = cursor >= WELCOME.length;
+  const inRange = (a: number, b: number) => cursor >= a && cursor < b;
+  const pulse =
+    step === "welcome" && !welcomeDone
+      ? {
+          leaf: inRange(MARK.leaf, MARK.leafEnd) || inRange(MARK.both, MARK.bothEnd),
+          shield: inRange(MARK.shield, MARK.both) || inRange(MARK.both, MARK.bothEnd),
+        }
+      : {};
+  const thumbPulse = step === "welcome" && cursor >= MARK.thumb;
 
-  const title =
-    step === "subject"
-      ? "What subject are we learning today?"
-      : step === "topic"
-        ? "What topic are we on?"
-        : "Before we start…";
+  const avatar = (
+    <div key={hop} className={cn("h-full w-full", hop > 0 && "animate-hop")}>
+      <BuddyAvatar
+        look={look}
+        talking={speaking}
+        waving={step === "welcome" && (speaking || blocked || cursor <= 0)}
+        label={name}
+      />
+    </div>
+  );
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-44 pt-6">
-      <div className="grid items-start gap-6 lg:grid-cols-[360px_1fr]">
-        {/* Buddy */}
-        <section className="flex items-center gap-3 rounded-[2.5rem] border-4 border-border bg-stage p-4 shadow-soft sm:p-5 lg:sticky lg:top-32 lg:flex-col lg:items-stretch">
-          <div className="order-first shrink-0 lg:order-last">
-            <div className="mx-auto h-36 w-28 animate-bob sm:h-44 sm:w-36 lg:mt-6 lg:h-64 lg:w-52">
-              <BuddyAvatar look={look} talking={speaking} label={name} />
-            </div>
-            <p className="mt-1 text-center font-display text-lg font-bold text-ink lg:text-xl">
-              {name}
-            </p>
-          </div>
-          <SpeechBubble
-            key={line}
-            tail="responsive"
-            onReplay={() => speak(line, voice)}
-            className={cn("flex-1", step === "intro" ? "text-sm sm:text-lg" : "")}
+      {step === "welcome" ? (
+        <section className="relative mx-auto flex max-w-xl flex-col items-center rounded-[2.5rem] border-4 border-border bg-stage px-6 pb-8 pt-6 shadow-soft">
+          <button
+            type="button"
+            onClick={sayWelcome}
+            aria-label="Hear it again"
+            className="absolute right-5 top-5 grid size-12 place-items-center rounded-full bg-card text-accent-foreground shadow-pop transition hover:bg-sky/40"
           >
-            {line}
-          </SpeechBubble>
-        </section>
+            <Volume2 className="size-6" />
+          </button>
 
-        {/* Choices */}
-        <section>
-          <div className="mb-4 flex flex-wrap items-center gap-2">
-            {step !== "subject" && (
-              <KidButton variant="soft" size="sm" onClick={back}>
-                <ArrowLeft /> Back
-              </KidButton>
-            )}
-            {subject === "math" && step !== "subject" && (
-              <span className="rounded-full bg-coral/15 px-4 py-1.5 font-display font-semibold text-coral-shade">
-                Math
-              </span>
-            )}
-            {step === "intro" && (
-              <span className="rounded-full bg-sunny/50 px-4 py-1.5 font-display font-semibold text-ink">
-                Fractions
-              </span>
+          <div className="relative h-72 w-56 animate-bob sm:h-80 sm:w-64">
+            {avatar}
+            {blocked && (
+              <button
+                type="button"
+                onClick={sayWelcome}
+                className="absolute inset-x-0 top-[62%] mx-auto w-fit animate-pop-in rounded-full bg-card px-5 py-3 font-display text-lg font-bold text-ink shadow-soft"
+              >
+                👋 Tap to say hi!
+              </button>
             )}
           </div>
-          <h1 className="text-3xl font-bold text-ink sm:text-4xl">{title}</h1>
+          <p className="font-display text-2xl font-bold text-ink">{name}</p>
 
-          {step === "subject" && (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              {SUBJECTS.map((s) => {
-                const Icon = s.icon;
-                return (
-                  <KidButton
-                    key={s.id}
-                    variant={s.variant}
-                    onClick={() => chooseSubject(s.id, s.label)}
-                    className="h-auto flex-col gap-2 rounded-[2rem] px-6 py-8 text-3xl"
-                  >
-                    <Icon className="!size-12" />
-                    {s.label}
-                    <span className="font-sans text-base font-semibold opacity-85">{s.hint}</span>
-                  </KidButton>
-                );
-              })}
-            </div>
-          )}
-
-          {step === "topic" && (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              {TOPICS.map((t) => {
-                const Icon = t.icon;
-                return (
-                  <KidButton
-                    key={t.id}
-                    variant="soft"
-                    onClick={() => chooseTopic(t.id, t.label)}
-                    className="h-auto justify-start gap-4 rounded-[2rem] px-5 py-5 text-2xl"
-                  >
-                    <span className={cn("grid size-16 place-items-center rounded-2xl", t.tint)}>
-                      <Icon className="!size-9" />
-                    </span>
-                    {t.label}
-                  </KidButton>
-                );
-              })}
-            </div>
-          )}
-
-          {step === "intro" && (
-            <div className="mt-6 space-y-5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-[2rem] border-4 border-leaf/40 bg-mint p-5">
-                  <p className="font-display text-2xl font-bold text-leaf-shade">Green leaf</p>
-                  <p className="mt-1 text-lg text-ink">
-                    Feeling stuck? Tap it to ask a grown-up nearby for help.
-                  </p>
-                </div>
-                <div className="rounded-[2rem] border-4 border-shield/30 bg-peach p-5">
-                  <p className="font-display text-2xl font-bold text-shield-shade">Red shield</p>
-                  <p className="mt-1 text-lg text-ink">
-                    Don't feel safe? Tap it and a trusted helper is told right away.
-                  </p>
-                </div>
+          <div className="relative mt-6">
+            {burst > 0 && (
+              <div key={burst} aria-hidden className="pointer-events-none absolute inset-0">
+                {Array.from({ length: 12 }, (_, i) => (
+                  <span
+                    key={i}
+                    className={cn(
+                      "absolute left-1/2 top-1/2 -ml-2 -mt-2 size-4 animate-burst rounded-full",
+                      BURST_COLORS[i % BURST_COLORS.length],
+                    )}
+                    style={{ "--a": `${i * 30}deg` } as React.CSSProperties}
+                  />
+                ))}
               </div>
-              <p className="flex items-center justify-center gap-2 text-center font-display text-xl font-semibold text-muted-foreground">
-                <ArrowDown className="size-7 animate-point" /> Look down here!{" "}
-                <ArrowDown className="size-7 animate-point" />
-              </p>
-              <div className="flex justify-center">
-                <KidButton asChild variant="leaf" size="lg">
-                  <Link to="/practice">
-                    I understand! Let's practice <ArrowRight />
-                  </Link>
-                </KidButton>
-              </div>
-            </div>
-          )}
+            )}
+            <button
+              type="button"
+              onClick={thumbsUp}
+              aria-label="Thumbs up, I'm ready!"
+              className={cn(
+                "chunky relative grid size-28 place-items-center rounded-full bg-coral text-on-color [--chunk:var(--coral-shade)] sm:size-32",
+                thumbPulse && burst === 0 && "animate-attention text-coral",
+              )}
+            >
+              <ThumbsUp
+                className={cn("size-14 text-on-color sm:size-16", burst > 0 && "animate-wiggle")}
+                strokeWidth={2.5}
+              />
+            </button>
+          </div>
         </section>
-      </div>
+      ) : (
+        <div className="grid items-start gap-6 md:grid-cols-[300px_1fr]">
+          <section className="flex flex-col items-center rounded-[2.5rem] border-4 border-border bg-stage p-5 shadow-soft md:sticky md:top-32">
+            <div className="h-48 w-36 animate-bob md:h-64 md:w-48">{avatar}</div>
+            <p className="font-display text-xl font-bold text-ink">{name}</p>
+          </section>
+
+          <section className="space-y-5">
+            <Dropdown
+              question="What are we learning today?"
+              open={subjectOpen}
+              onToggle={() => setSubjectOpen((o) => !o)}
+              chosen={SUBJECTS.find((s) => s.id === (picked ?? subject))}
+            >
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {SUBJECTS.map((s) => (
+                  <ChoiceBox
+                    key={s.id}
+                    emoji={s.emoji}
+                    label={s.label}
+                    tint={s.tint}
+                    selected={picked === s.id}
+                    onClick={() => chooseSubject(s.id, s.label)}
+                  />
+                ))}
+              </div>
+            </Dropdown>
+
+            {picked === "math" && (
+              <Dropdown
+                question="What topic are we on?"
+                open={topicOpen}
+                onToggle={() => setTopicOpen((o) => !o)}
+              >
+                <div className="grid grid-cols-3 gap-3">
+                  {TOPICS.map((t) => (
+                    <ChoiceBox
+                      key={t.id}
+                      emoji={t.emoji}
+                      label={t.label}
+                      tint={t.tint}
+                      disabled={!t.ready}
+                      onClick={() => chooseTopic(t.id)}
+                    />
+                  ))}
+                </div>
+              </Dropdown>
+            )}
+          </section>
+        </div>
+      )}
 
       <HelpButtons
-        where={step === "intro" ? "Lesson · Fractions" : "Lesson"}
-        pulse={{ leaf: step === "intro", shield: step === "intro" }}
+        where="Lesson"
+        pulse={pulse}
+        onPause={() => {
+          stop();
+          setCursor(WELCOME.length);
+        }}
       />
     </main>
+  );
+}
+
+function Dropdown({
+  question,
+  open,
+  onToggle,
+  chosen,
+  children,
+}: {
+  question: string;
+  open: boolean;
+  onToggle: () => void;
+  chosen?: { emoji: string; label: string } | undefined;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="animate-pop-in overflow-hidden rounded-[2rem] border-4 border-border bg-card shadow-soft">
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={open}
+        className="flex w-full items-center gap-3 px-5 py-4 text-left"
+      >
+        <span className="flex-1 font-display text-2xl font-bold text-ink sm:text-3xl">
+          {question}
+        </span>
+        {chosen && !open && (
+          <span className="flex items-center gap-2 rounded-full bg-peach px-4 py-1.5 font-display text-lg font-semibold text-ink">
+            <span aria-hidden>{chosen.emoji}</span>
+            {chosen.label}
+          </span>
+        )}
+        <ChevronDown
+          className={cn("size-8 shrink-0 text-ink transition-transform", open && "rotate-180")}
+        />
+      </button>
+      {open && (
+        <div className="border-t-4 border-border bg-muted/50 p-4 animate-in fade-in slide-in-from-top-3">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ChoiceBox({
+  emoji,
+  label,
+  tint,
+  selected = false,
+  disabled = false,
+  onClick,
+}: {
+  emoji: string;
+  label: string;
+  tint: string;
+  selected?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={disabled ? `${label} (coming soon)` : label}
+      className={cn(
+        "chunky relative flex flex-col items-center justify-center gap-2 rounded-3xl border-4 bg-card px-2 py-5 font-display text-lg font-semibold text-ink sm:text-xl",
+        selected
+          ? "border-coral [--chunk:var(--coral-shade)]"
+          : "border-border [--chunk:var(--border)]",
+        disabled && "pointer-events-none opacity-45 grayscale",
+      )}
+    >
+      <span
+        className={cn("grid size-16 place-items-center rounded-2xl text-4xl", tint)}
+        aria-hidden
+      >
+        {emoji}
+      </span>
+      {label}
+      {disabled && <Lock className="absolute right-3 top-3 size-4 text-muted-foreground" />}
+    </button>
   );
 }

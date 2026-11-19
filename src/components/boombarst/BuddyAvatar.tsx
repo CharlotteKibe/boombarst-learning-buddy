@@ -87,6 +87,9 @@ export function BuddyAvatar({
         <circle cx="162" cy="244" r="10" style={skin} />
       </g>
 
+      {/* Shoulder joint keeps the waving arm attached */}
+      <circle cx="162" cy="172" r="10" style={sleeve} />
+
       {/* Outfit */}
       {look.outfit === "hoodie" && (
         <path d="M64 164 Q100 126 136 164 Q100 178 64 164 Z" style={clothShade} />

@@ -113,6 +113,8 @@ export function useSpeaker() {
         return;
       }
       if (e.error === "interrupted" || e.error === "canceled") return;
+      // No working voice: keep the estimated timeline so the mouth and pulses still play.
+      if (!realStart) return;
       finish();
     };
     synth.speak(u);
