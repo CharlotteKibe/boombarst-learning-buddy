@@ -90,7 +90,7 @@ export function AppHeader() {
               to={t.to}
               activeOptions={{ exact: true }}
               className="whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold text-muted-foreground transition hover:bg-muted hover:text-ink"
-              activeProps={{ className: "bg-peach text-ink" }}
+              activeProps={{ className: "bg-accent/25 text-ink" }}
             >
               <span className="mr-1 opacity-60">{t.n}.</span>
               {t.label}
