@@ -13,11 +13,11 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { BuddyAvatar } from "@/components/boombarst/BuddyAvatar";
+import { BuddyFigure } from "@/components/boombarst/BuddyFigure";
 import { KidButton } from "@/components/boombarst/KidButton";
 import { Progress } from "@/components/ui/progress";
 import { useBoom, useSessionTimer } from "@/lib/boom-store";
-import { OUTFITS, VOICES } from "@/lib/buddy";
+import { voiceLabel as labelForVoice } from "@/lib/buddy";
 import { SESSION_LIMIT_SECONDS, formatClock } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
@@ -80,10 +80,9 @@ function Card({
 }
 
 function ParentView() {
-  const { look, name, voice, subject, topic, practice, helpEvents, resetAll } = useBoom();
+  const { character, style, name, voice, subject, topic, practice, helpEvents, resetAll } = useBoom();
   const { elapsed, remaining } = useSessionTimer();
-  const voiceLabel = VOICES.find((v) => v.id === voice)?.label ?? voice;
-  const outfitLabel = OUTFITS.find((o) => o.id === look.outfit)?.label ?? look.outfit;
+  const voiceLabel = labelForVoice(voice);
   const shieldCount = helpEvents.filter((e) => e.kind === "shield").length;
 
   return (
@@ -134,7 +133,7 @@ function ParentView() {
         <Card title="Learning buddy" icon={<UserRound className="size-6 text-sky-shade" />}>
           <div className="flex items-center gap-4">
             <div className="h-32 w-24 shrink-0 rounded-2xl bg-stage">
-              <BuddyAvatar look={look} label={name} />
+              <BuddyFigure character={character} style={style} className="h-full" />
             </div>
             <dl className="space-y-1">
               <div>
@@ -142,9 +141,9 @@ function ParentView() {
                 <dd className="font-display text-xl font-bold text-ink">{name}</dd>
               </div>
               <div>
-                <dt className="text-sm text-muted-foreground">Voice · Outfit</dt>
+                <dt className="text-sm text-muted-foreground">Voice</dt>
                 <dd className="font-semibold text-ink">
-                  {voiceLabel} · {outfitLabel}
+                  {voiceLabel}
                 </dd>
               </div>
             </dl>

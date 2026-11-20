@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
 
 const TABS = [
-  { to: "/", label: "Buddy Builder", n: 1 },
+  { to: "/", label: "Buddy Studio", n: 1 },
   { to: "/lesson", label: "Lesson", n: 2 },
   { to: "/practice", label: "Practice", n: 3 },
   { to: "/parent", label: "Parent View", n: 4 },
@@ -23,7 +23,7 @@ export function PrivacyBadge({ className }: { className?: string }) {
       )}
     >
       <ShieldCheck className="size-4" />
-      Zero Ads • Zero Data Stored
+      Zero Ads • Zero Data Collected
     </span>
   );
 }

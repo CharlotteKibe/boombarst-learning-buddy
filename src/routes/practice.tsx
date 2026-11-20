@@ -2,7 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, RotateCcw, Star, UserRound } from "lucide-react";
 import { useState } from "react";
 
-import { BuddyAvatar } from "@/components/boombarst/BuddyAvatar";
+import { BuddyFigure } from "@/components/boombarst/BuddyFigure";
 import { FractionLabel, FractionShape } from "@/components/boombarst/Fraction";
 import { HelpButtons } from "@/components/boombarst/HelpButtons";
 import { KidButton } from "@/components/boombarst/KidButton";
@@ -44,7 +44,7 @@ const pick = (l: string[]) => l[Math.floor(Math.random() * l.length)] ?? l[0] ??
 const say = (f: Fraction) => `${f[0]} out of ${f[1]}`;
 
 function Practice() {
-  const { look, name, voice, setPractice } = useBoom();
+  const { character, style, name, voice, setPractice } = useBoom();
   const { speak, speaking } = useSpeaker();
   const [index, setIndex] = useState(0);
   const [wrong, setWrong] = useState<number[]>([]);
@@ -142,7 +142,7 @@ function Practice() {
       <div className="mt-6 grid items-start gap-6 md:grid-cols-[240px_1fr]">
         <section className="flex items-end gap-3 md:flex-col md:items-center">
           <div className="h-40 w-32 shrink-0 animate-bob md:h-56 md:w-44">
-            <BuddyAvatar look={look} talking={speaking} label={name} />
+            <BuddyFigure character={character} style={style} talking={speaking} className="h-full" />
           </div>
           <SpeechBubble
             key={line}

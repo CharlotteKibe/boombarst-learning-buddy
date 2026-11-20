@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ChevronDown, Lock, ThumbsUp, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { BuddyAvatar } from "@/components/boombarst/BuddyAvatar";
+import { BuddyFigure } from "@/components/boombarst/BuddyFigure";
 import { HelpButtons } from "@/components/boombarst/HelpButtons";
 import { useSpeaker } from "@/hooks/use-speaker";
 import { useBoom, type SubjectId, type TopicId } from "@/lib/boom-store";
@@ -59,7 +59,7 @@ const TOPICS: { id: TopicId; label: string; emoji: string; tint: string; ready: 
 const BURST_COLORS = ["bg-sunny", "bg-sky", "bg-leaf", "bg-berry", "bg-coral"];
 
 function Lesson() {
-  const { look, name, voice, subject, setSubject, setTopic } = useBoom();
+  const { character, style, name, voice, subject, setSubject, setTopic } = useBoom();
   const { speak, stop, speaking } = useSpeaker();
   const navigate = useNavigate();
 
@@ -145,11 +145,12 @@ function Lesson() {
 
   const avatar = (
     <div key={hop} className={cn("h-full w-full", hop > 0 && "animate-hop")}>
-      <BuddyAvatar
-        look={look}
+      <BuddyFigure
+        character={character}
+        style={style}
         talking={speaking}
         waving={step === "welcome" && (speaking || blocked || cursor <= 0)}
-        label={name}
+        className="h-full"
       />
     </div>
   );

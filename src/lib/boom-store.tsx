@@ -8,12 +8,19 @@ import {
   type ReactNode,
 } from "react";
 
-import { DEFAULT_LOOK, type BuddyLook, type VoiceId } from "./buddy";
+import {
+  NO_STYLE,
+  characterById,
+  type BuddyStyle,
+  type Character,
+  type CharacterId,
+  type VoiceId,
+} from "./buddy";
 import { SESSION_LIMIT_SECONDS, remainingSeconds } from "./session";
 
 /*
  * Everything lives in memory only — nothing is written to storage or sent anywhere.
- * Closing or refreshing the tab wipes the session ("Zero Data Stored").
+ * Closing or refreshing the tab wipes the session ("Zero Data Collected").
  */
 
 export type SubjectId = "math" | "science" | "socialstudies" | "kiswahili";
@@ -31,12 +38,14 @@ export interface PracticeResult {
 }
 
 interface BoomState {
-  look: BuddyLook;
-  setLook: (look: BuddyLook) => void;
+  characterId: CharacterId;
+  setCharacterId: (id: CharacterId) => void;
+  character: Character;
+  style: BuddyStyle;
+  setStyle: (style: BuddyStyle) => void;
+  /** Derived from the chosen character. */
   name: string;
-  setName: (name: string) => void;
   voice: VoiceId;
-  setVoice: (voice: VoiceId) => void;
   buddyReady: boolean;
   setBuddyReady: (ready: boolean) => void;
   subject: SubjectId | null;
@@ -64,9 +73,9 @@ const BoomContext = createContext<BoomState | null>(null);
 const TimerContext = createContext<TimerState | null>(null);
 
 export function BoomProvider({ children }: { children: ReactNode }) {
-  const [look, setLook] = useState<BuddyLook>(DEFAULT_LOOK);
-  const [name, setName] = useState("Zuri");
-  const [voice, setVoice] = useState<VoiceId>("cheerful");
+  const [characterId, setCharacterId] = useState<CharacterId>("zuri");
+  const [style, setStyle] = useState<BuddyStyle>(NO_STYLE);
+  const character = characterById(characterId);
   const [buddyReady, setBuddyReady] = useState(false);
   const [subject, setSubject] = useState<SubjectId | null>(null);
   const [topic, setTopic] = useState<TopicId | null>(null);
@@ -114,9 +123,8 @@ export function BoomProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resetAll = useCallback(() => {
-    setLook(DEFAULT_LOOK);
-    setName("Zuri");
-    setVoice("cheerful");
+    setCharacterId("zuri");
+    setStyle(NO_STYLE);
     setBuddyReady(false);
     setSubject(null);
     setTopic(null);
@@ -127,12 +135,13 @@ export function BoomProvider({ children }: { children: ReactNode }) {
 
   const boom = useMemo<BoomState>(
     () => ({
-      look,
-      setLook,
-      name,
-      setName,
-      voice,
-      setVoice,
+      characterId,
+      setCharacterId,
+      character,
+      style,
+      setStyle,
+      name: character.name,
+      voice: character.voice,
       buddyReady,
       setBuddyReady,
       subject,
@@ -145,7 +154,7 @@ export function BoomProvider({ children }: { children: ReactNode }) {
       addHelpEvent,
       resetAll,
     }),
-    [look, name, voice, buddyReady, subject, topic, practice, helpEvents, addHelpEvent, resetAll],
+    [characterId, character, style, buddyReady, subject, topic, practice, helpEvents, addHelpEvent, resetAll],
   );
 
   const pausedMs = pausedTotal + (pausedAt !== null ? Math.max(0, now - pausedAt) : 0);
