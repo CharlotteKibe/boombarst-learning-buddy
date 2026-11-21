@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-
 import type { BuddyStyle, Character } from "@/lib/buddy";
 import { cn } from "@/lib/utils";
 
@@ -11,172 +9,312 @@ interface Props {
   className?: string;
 }
 
-/** Places an emoji sticker centred on (x%, y%) of the character, sized in % of its width. */
-function Sticker({
-  emoji,
-  x,
-  y,
-  size,
-  className,
-  rotate = 0,
-}: {
-  emoji: string;
-  x: number;
-  y: number;
-  size: number;
-  className?: string;
-  rotate?: number;
-}) {
-  const style: CSSProperties = {
-    left: `${x}%`,
-    top: `${y}%`,
-    fontSize: `${size}cqw`,
-    transform: `translate(-50%, -50%) rotate(${rotate}deg)`,
-  };
+const v = (token: string) => `var(--${token})`;
+const shade = (color: string, pct = 72) => `color-mix(in oklab, ${color} ${pct}%, var(--ink))`;
+const INK = v("ink");
+
+/* ---------- Hair (back layer sits behind the head, front layer on top) ---------- */
+
+function HairBack({ s, hair }: { s: BuddyStyle; hair: string }) {
+  switch (s.hair) {
+    case "afro":
+      return (
+        <g fill={hair}>
+          {[
+            [100, 78, 58],
+            [58, 96, 26],
+            [142, 96, 26],
+            [66, 60, 26],
+            [134, 60, 26],
+            [100, 40, 28],
+          ].map(([cx, cy, r]) => (
+            <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r={r} />
+          ))}
+        </g>
+      );
+    case "bob":
+      return <rect x={50} y={52} width={100} height={92} rx={42} fill={hair} />;
+    case "braids":
+      return (
+        <g fill={hair}>
+          {[62, 138].map((x) => (
+            <g key={x}>
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <ellipse key={i} cx={x} cy={112 + i * 16} rx={9} ry={10} />
+              ))}
+              <circle cx={x} cy={210} r={6} fill={v(s.outfitColor)} />
+            </g>
+          ))}
+        </g>
+      );
+    case "puffs":
+      return (
+        <g fill={hair}>
+          <circle cx={56} cy={56} r={24} />
+          <circle cx={144} cy={56} r={24} />
+        </g>
+      );
+    default:
+      return null;
+  }
+}
+
+function HairFront({ s, hair }: { s: BuddyStyle; hair: string }) {
+  switch (s.hair) {
+    case "bob":
+      return (
+        <path
+          d="M54 104 Q50 52 100 50 Q150 52 146 104 Q138 88 128 80 Q118 92 96 88 Q78 86 70 78 Q60 88 54 104Z"
+          fill={hair}
+        />
+      );
+    case "afro":
+      return <path d="M56 96 Q58 50 100 48 Q142 50 144 96 Q134 70 100 68 Q66 70 56 96Z" fill={hair} />;
+    case "braids":
+      return (
+        <g>
+          <path d="M56 98 Q56 52 100 50 Q144 52 144 98 Q134 70 100 68 Q66 70 56 98Z" fill={hair} />
+          {[82, 100, 118].map((x) => (
+            <path key={x} d={`M${x} 52 Q${x + (x - 100) * 0.4} 60 ${x + (x - 100) * 0.6} 68`} stroke={shade(hair, 55)} strokeWidth={2} fill="none" />
+          ))}
+        </g>
+      );
+    case "puffs":
+      return <path d="M56 98 Q56 52 100 50 Q144 52 144 98 Q132 72 100 70 Q68 72 56 98Z" fill={hair} />;
+    default:
+      return (
+        <path d="M56 94 Q56 50 100 50 Q146 50 144 94 Q140 76 124 70 Q104 76 84 70 Q64 74 56 94Z" fill={hair} />
+      );
+  }
+}
+
+/* ---------- Face ---------- */
+
+function Face({ s, talking }: { s: BuddyStyle; talking: boolean }) {
+  const eye = (x: number) => (
+    <g>
+      <circle cx={x} cy={102} r={6} fill={INK} />
+      <circle cx={x + 2} cy={100} r={2} fill={v("eye-white")} />
+    </g>
+  );
   return (
-    <span aria-hidden className="absolute leading-none" style={style}>
-      <span className={cn("inline-block", className)}>{emoji}</span>
-    </span>
+    <g>
+      {/* brows */}
+      <path d="M76 90 Q84 86 92 90" stroke={INK} strokeWidth={2.5} strokeLinecap="round" fill="none" />
+      <path d="M108 90 Q116 86 124 90" stroke={INK} strokeWidth={2.5} strokeLinecap="round" fill="none" />
+      {/* eyes */}
+      <g className="buddy-blink">
+        {s.expression === "wink" ? (
+          <path d="M78 103 Q84 98 90 103" stroke={INK} strokeWidth={3} strokeLinecap="round" fill="none" />
+        ) : (
+          eye(84)
+        )}
+        {eye(116)}
+      </g>
+      {/* nose */}
+      <path d="M98 108 Q100 112 102 108" stroke={shade(v(s.skin), 60)} strokeWidth={2} strokeLinecap="round" fill="none" />
+      {s.cheeks && (
+        <g fill={v("cheek")} opacity={0.55}>
+          <ellipse cx={74} cy={116} rx={8} ry={5} />
+          <ellipse cx={126} cy={116} rx={8} ry={5} />
+        </g>
+      )}
+      {/* mouth */}
+      {talking ? (
+        <ellipse className="buddy-talk" cx={100} cy={123} rx={8} ry={6} fill={INK} />
+      ) : s.expression === "grin" ? (
+        <g>
+          <path d="M84 117 Q100 138 116 117Z" fill={INK} />
+          <path d="M86 118 L114 118 L112 121 L88 121Z" fill={v("eye-white")} />
+        </g>
+      ) : s.expression === "calm" ? (
+        <path d="M90 121 Q100 127 110 121" stroke={INK} strokeWidth={3} strokeLinecap="round" fill="none" />
+      ) : (
+        <path d="M86 119 Q100 132 114 119" stroke={INK} strokeWidth={3} strokeLinecap="round" fill="none" />
+      )}
+    </g>
   );
 }
 
-/**
- * One of the illustrated buddies plus the stickers chosen in Buddy Studio.
- * Height drives the size; width follows the fixed aspect ratio.
- */
-export function BuddyFigure({ character, style, talking = false, waving = false, className }: Props) {
-  const f = character.face;
-  // Image is 250×660, so a % of height is 2.64× a % of width.
-  const yToX = 660 / 250;
-
+function GlassesLayer({ kind }: { kind: BuddyStyle["glasses"] }) {
+  if (kind === "none") return null;
+  if (kind === "round")
+    return (
+      <g className="buddy-swap" stroke={INK} strokeWidth={2.5} fill={v("eye-white")} fillOpacity={0.18}>
+        <circle cx={84} cy={102} r={12} />
+        <circle cx={116} cy={102} r={12} />
+        <path d="M96 101 Q100 98 104 101" fill="none" />
+      </g>
+    );
   return (
-    <div
+    <g className="buddy-swap" stroke={v("berry-shade")} strokeWidth={4} fill={v("eye-white")} fillOpacity={0.2}>
+      <rect x={70} y={92} width={28} height={20} rx={7} />
+      <rect x={102} y={92} width={28} height={20} rx={7} />
+      <path d="M98 100 L102 100" fill="none" />
+    </g>
+  );
+}
+
+function HeadwearLayer({ kind, color }: { kind: BuddyStyle["headwear"]; color: string }) {
+  switch (kind) {
+    case "headphones":
+      return (
+        <g className="buddy-swap">
+          <path d="M50 100 Q48 36 100 36 Q152 36 150 100" stroke={v("sky-shade")} strokeWidth={8} fill="none" strokeLinecap="round" />
+          <rect x={40} y={88} width={18} height={32} rx={8} fill={v("coral")} />
+          <rect x={142} y={88} width={18} height={32} rx={8} fill={v("coral")} />
+        </g>
+      );
+    case "cap":
+      return (
+        <g className="buddy-swap">
+          <path d="M54 84 Q54 40 100 40 Q146 40 146 84Z" fill={color} />
+          <path d="M100 80 Q150 74 170 86 Q140 92 100 86Z" fill={shade(color)} />
+          <circle cx={100} cy={42} r={4} fill={shade(color)} />
+        </g>
+      );
+    case "clips":
+      return (
+        <g className="buddy-swap" fill={v("sunny")} stroke={v("sunny-shade")} strokeWidth={1.5}>
+          {[
+            [68, 70],
+            [132, 70],
+          ].map(([x, y]) => (
+            <polygon
+              key={x}
+              points={[0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+                .map((i) => {
+                  const a = (Math.PI / 5) * i - Math.PI / 2;
+                  const r = i % 2 === 0 ? 9 : 4;
+                  return `${(x! + r * Math.cos(a)).toFixed(1)},${(y! + r * Math.sin(a)).toFixed(1)}`;
+                })
+                .join(" ")}
+            />
+          ))}
+        </g>
+      );
+    default:
+      return null;
+  }
+}
+
+/* ---------- Body & clothes ---------- */
+
+function Arm({ side, s, sleeve, waving }: { side: "left" | "right"; s: BuddyStyle; sleeve: string; waving: boolean }) {
+  const x = side === "left" ? 64 : 136;
+  const tilt = side === "left" ? 8 : -8;
+  const long = s.outfit === "hoodie" || s.outfit === "cardigan";
+  return (
+    <g className={cn(side === "right" && waving && "buddy-wave")}>
+      <g transform={`rotate(${tilt} ${x} 168)`}>
+        <rect x={x - 9} y={162} width={18} height={70} rx={9} fill={v(s.skin)} />
+        <rect x={x - 10} y={160} width={20} height={long ? 66 : 26} rx={10} fill={sleeve} />
+        <circle cx={x} cy={236} r={10} fill={v(s.skin)} />
+      </g>
+    </g>
+  );
+}
+
+function Body({ s, waving }: { s: BuddyStyle; waving: boolean }) {
+  const main = v(s.outfitColor);
+  const dark = shade(main);
+  const under = v("eye-white");
+  const top = s.outfit === "overalls" || s.outfit === "cardigan" ? under : main;
+  const pants = s.outfit === "overalls" ? main : v("sky-shade");
+  const sleeve = s.outfit === "cardigan" ? main : top;
+  return (
+    <g>
+      {/* legs + shoes */}
+      <rect x={76} y={236} width={20} height={62} rx={8} fill={shade(pants, 85)} />
+      <rect x={104} y={236} width={20} height={62} rx={8} fill={shade(pants, 85)} />
+      <ellipse cx={84} cy={300} rx={16} ry={8} fill={INK} />
+      <ellipse cx={116} cy={300} rx={16} ry={8} fill={INK} />
+      <rect x={74} y={226} width={52} height={26} rx={10} fill={pants} />
+
+      <Arm side="left" s={s} sleeve={sleeve} waving={false} />
+
+      {/* torso */}
+      <g key={s.outfit} className="buddy-swap">
+        {s.outfit === "hoodie" && <path d="M74 158 Q100 182 126 158 Q120 150 100 150 Q80 150 74 158Z" fill={dark} />}
+        <path d="M70 168 Q72 154 100 154 Q128 154 130 168 L132 238 Q100 246 68 238Z" fill={top} stroke={shade(top, 88)} strokeWidth={1.5} />
+        {s.outfit === "tee" && <path d="M88 156 Q100 166 112 156" stroke={dark} strokeWidth={4} fill="none" strokeLinecap="round" />}
+        {s.outfit === "hoodie" && (
+          <g>
+            <path d="M82 206 L118 206 L122 228 L78 228Z" fill={dark} />
+            <path d="M94 164 L92 190 M106 164 L108 190" stroke={v("eye-white")} strokeWidth={2.5} strokeLinecap="round" />
+          </g>
+        )}
+        {s.outfit === "overalls" && (
+          <g>
+            <path d="M80 190 L120 190 L122 240 L78 240Z" fill={main} />
+            <path d="M80 192 L76 156 M120 192 L124 156" stroke={main} strokeWidth={8} strokeLinecap="round" />
+            <circle cx={84} cy={196} r={3.5} fill={v("sunny")} />
+            <circle cx={116} cy={196} r={3.5} fill={v("sunny")} />
+            <rect x={90} y={204} width={20} height={14} rx={3} fill={dark} />
+          </g>
+        )}
+        {s.outfit === "cardigan" && (
+          <g>
+            <path d="M70 168 Q72 154 92 154 L96 242 Q80 242 68 238Z" fill={main} />
+            <path d="M130 168 Q128 154 108 154 L104 242 Q120 242 132 238Z" fill={main} />
+            {[180, 200, 220].map((y) => (
+              <circle key={y} cx={99} cy={y} r={3} fill={v("sunny")} />
+            ))}
+          </g>
+        )}
+      </g>
+
+      <Arm side="right" s={s} sleeve={sleeve} waving={waving} />
+    </g>
+  );
+}
+
+/** The full drawn buddy, built from layers so any part can be swapped. */
+function BuddyArt({ s, talking, waving }: { s: BuddyStyle; talking: boolean; waving: boolean }) {
+  const hair = v(s.hairColor);
+  const skin = v(s.skin);
+  return (
+    <g className="buddy-breathe">
+      <g key={`hb-${s.hair}`} className="buddy-swap">
+        <HairBack s={s} hair={hair} />
+      </g>
+      <Body s={s} waving={waving} />
+      <g className={cn(!waving && "buddy-sway")}>
+        <rect x={90} y={134} width={20} height={24} rx={6} fill={shade(skin, 90)} />
+        <circle cx={56} cy={106} r={9} fill={skin} />
+        <circle cx={144} cy={106} r={9} fill={skin} />
+        <ellipse cx={100} cy={100} rx={44} ry={46} fill={skin} />
+        <Face s={s} talking={talking} />
+        <g key={`hf-${s.hair}`} className="buddy-swap">
+          <HairFront s={s} hair={hair} />
+        </g>
+        <GlassesLayer key={`g-${s.glasses}`} kind={s.glasses} />
+        <HeadwearLayer key={`h-${s.headwear}`} kind={s.headwear} color={v(s.outfitColor)} />
+      </g>
+    </g>
+  );
+}
+
+/** Animated, fully restylable buddy. Height drives the size; width follows the aspect ratio. */
+export function BuddyFigure({ character, style, talking = false, waving = false, className }: Props) {
+  return (
+    <svg
+      viewBox="0 0 200 320"
       role="img"
       aria-label={`${character.name}, your buddy`}
-      className={cn("relative mx-auto aspect-[100/164] [container-type:inline-size]", className)}
+      className={cn("mx-auto block aspect-[5/8] overflow-visible drop-shadow-[0_10px_14px_color-mix(in_oklab,var(--ink)_18%,transparent)]", className)}
     >
-      {/* Character box: centred, 62% of the stage width */}
-      <div className="absolute inset-y-0 left-[19%] w-[62%] [container-type:inline-size]">
-        {style.clothes === "cape" && (
-          <div
-            aria-hidden
-            className="absolute bg-shield/85"
-            style={{
-              left: "8%",
-              right: "8%",
-              top: `${f.chest - 1}%`,
-              height: "42%",
-              clipPath: "polygon(30% 0, 70% 0, 100% 100%, 0 100%)",
-              borderRadius: "0 0 1.5rem 1.5rem",
-            }}
-          />
-        )}
-
-        <img
-          src={character.image}
-          alt=""
-          draggable={false}
-          className={cn(
-            "relative h-full w-full select-none object-contain drop-shadow-[0_10px_14px_color-mix(in_oklab,var(--ink)_22%,transparent)]",
-            talking && "animate-chatter",
-          )}
-        />
-
-        {/* Face */}
-        {style.face === "cheeks" && (
-          <>
-            {[-1, 1].map((side) => (
-              <span
-                key={side}
-                aria-hidden
-                className="absolute rounded-full bg-berry/45 blur-[2px]"
-                style={{
-                  left: `${f.x + side * f.w * 0.3}%`,
-                  top: `${f.eyes + 3.2}%`,
-                  width: `${f.w * 0.24}%`,
-                  height: `${(f.w * 0.16) / yToX}%`,
-                  transform: "translate(-50%, -50%)",
-                }}
-              />
-            ))}
-          </>
-        )}
-        {style.face === "shades" && (
-          <Sticker emoji="🕶️" x={f.x} y={f.eyes + 0.4} size={f.w * 1.05} />
-        )}
-        {style.face === "star" && (
-          <Sticker emoji="⭐" x={f.x + f.w * 0.3} y={f.eyes + 3.4} size={f.w * 0.28} rotate={12} />
-        )}
-        {style.face === "butterfly" && (
-          <Sticker emoji="🦋" x={f.x - f.w * 0.3} y={f.eyes + 3.4} size={f.w * 0.32} rotate={-10} />
-        )}
-
-        {/* Hair */}
-        {style.hair === "bow" && (
-          <Sticker emoji="🎀" x={f.x + f.w * 0.38} y={f.top + 3.5} size={f.w * 0.55} rotate={18} />
-        )}
-        {style.hair === "flower" && (
-          <Sticker emoji="🌸" x={f.x - f.w * 0.42} y={f.top + 5} size={f.w * 0.45} />
-        )}
-        {style.hair === "cap" && (
-          <Sticker emoji="🧢" x={f.x} y={f.top + 3} size={f.w * 1.05} />
-        )}
-        {style.hair === "crown" && (
-          <Sticker emoji="👑" x={f.x} y={f.top + 0.5} size={f.w * 0.8} className="animate-wiggle" />
-        )}
-
-        {/* Clothes */}
-        {style.clothes === "scarf" && (
-          <Sticker emoji="🧣" x={f.x} y={f.chest + 1} size={f.w * 1.0} />
-        )}
-        {style.clothes === "medal" && (
-          <Sticker emoji="🏅" x={f.x} y={f.chest + 6.5} size={f.w * 0.5} />
-        )}
-        {style.clothes === "backpack" && (
-          <Sticker emoji="🎒" x={f.x - f.w * 1.05} y={f.chest + 8} size={f.w * 0.8} rotate={-8} />
-        )}
-      </div>
-
-      {/* Extras around the buddy (sized against the whole stage) */}
-      {style.extra === "balloon" && (
-        <Sticker emoji="🎈" x={12} y={22} size={22} className="animate-bob" />
-      )}
-      {style.extra === "puppy" && <Sticker emoji="🐶" x={86} y={88} size={20} className="animate-bob" />}
-      {style.extra === "kite" && (
-        <Sticker emoji="🪁" x={86} y={14} size={22} rotate={15} className="animate-float-slow" />
-      )}
-      {style.extra === "ball" && <Sticker emoji="⚽" x={14} y={92} size={15} />}
-      {style.extra === "sparkles" && (
-        <>
-          <Sticker emoji="✨" x={10} y={18} size={14} className="animate-pulse" />
-          <Sticker emoji="✨" x={90} y={34} size={11} className="animate-pulse [animation-delay:-0.6s]" />
-          <Sticker emoji="✨" x={14} y={60} size={10} className="animate-pulse [animation-delay:-1.1s]" />
-          <Sticker emoji="✨" x={88} y={76} size={13} className="animate-pulse [animation-delay:-0.3s]" />
-        </>
-      )}
-
-      {waving && !character.waves && (
-        <Sticker emoji="👋" x={84} y={30} size={18} className="animate-wave-hand" />
-      )}
-    </div>
+      <ellipse cx={100} cy={310} rx={58} ry={8} fill={INK} opacity={0.1} />
+      <BuddyArt s={style} talking={talking} waving={waving} />
+    </svg>
   );
 }
 
-/** Round head-and-shoulders crop of a character, for chips and small cards. */
-export function BuddyHead({ character, className }: { character: Character; className?: string }) {
-  const f = character.face;
-  const imgW = 100 / ((f.w * 1.9) / 100); // % of the circle
-  const left = 50 - (f.x / 100) * imgW;
-  const top = 54 - ((f.eyes / 100) * imgW * 660) / 250;
+/** Round head-and-shoulders view, for chips and small cards. */
+export function BuddyHead({ character, style, className }: { character: Character; style?: BuddyStyle; className?: string }) {
   return (
-    <span className={cn("relative block overflow-hidden rounded-full", className)}>
-      <img
-        src={character.image}
-        alt=""
-        draggable={false}
-        className="absolute max-w-none select-none"
-        style={{ width: `${imgW}%`, left: `${left}%`, top: `${top}%` }}
-      />
-    </span>
+    <svg viewBox="30 22 140 140" aria-hidden className={cn("block rounded-full bg-muted", className)}>
+      <BuddyArt s={style ?? character.look} talking={false} waving={false} />
+    </svg>
   );
 }

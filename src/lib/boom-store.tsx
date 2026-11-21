@@ -73,9 +73,14 @@ const BoomContext = createContext<BoomState | null>(null);
 const TimerContext = createContext<TimerState | null>(null);
 
 export function BoomProvider({ children }: { children: ReactNode }) {
-  const [characterId, setCharacterId] = useState<CharacterId>("zuri");
+  const [characterId, setCharacterIdRaw] = useState<CharacterId>("zuri");
   const [style, setStyle] = useState<BuddyStyle>(NO_STYLE);
   const character = characterById(characterId);
+  // Picking a buddy loads their starting look, which the child can then restyle.
+  const setCharacterId = useCallback((id: CharacterId) => {
+    setCharacterIdRaw(id);
+    setStyle(characterById(id).look);
+  }, []);
   const [buddyReady, setBuddyReady] = useState(false);
   const [subject, setSubject] = useState<SubjectId | null>(null);
   const [topic, setTopic] = useState<TopicId | null>(null);
@@ -131,7 +136,7 @@ export function BoomProvider({ children }: { children: ReactNode }) {
     setPractice(null);
     setHelpEvents([]);
     restart();
-  }, [restart]);
+  }, [restart, setCharacterId]);
 
   const boom = useMemo<BoomState>(
     () => ({
@@ -154,7 +159,7 @@ export function BoomProvider({ children }: { children: ReactNode }) {
       addHelpEvent,
       resetAll,
     }),
-    [characterId, character, style, buddyReady, subject, topic, practice, helpEvents, addHelpEvent, resetAll],
+    [characterId, setCharacterId, character, style, buddyReady, subject, topic, practice, helpEvents, addHelpEvent, resetAll],
   );
 
   const pausedMs = pausedTotal + (pausedAt !== null ? Math.max(0, now - pausedAt) : 0);
