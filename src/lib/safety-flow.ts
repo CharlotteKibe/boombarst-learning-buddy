@@ -73,7 +73,7 @@ export function isQuiet(state: ShieldState): boolean {
 
 export const SHIELD_SCRIPT: Record<ShieldStep, string> = {
   welcome:
-    "I'm glad you came here. You haven't done anything wrong. Nobody will see on this phone that you pressed this button—it stays private between us. There are people who will listen and help you. What would you like to do right now?",
+    "I'm glad you came here. You haven't done anything wrong. Nobody will see on this phone that you pressed this button—it stays private between us. There are people who will listen and help you. You can press number 1 to get help, press number 2 to go back to the lesson, or press number 3 if you feel sad or have had thoughts of harming yourself.",
   danger: "Are you in danger right now?",
   talk: "Is it safe for you to talk out loud on the phone right now?",
   connect:
@@ -87,6 +87,39 @@ export const SHIELD_SCRIPT: Record<ShieldStep, string> = {
   "trusted-no":
     "That's okay too. Whenever you're somewhere quiet and safe, you can come right back here and tap the red button to talk to someone who will listen.",
 };
+
+/**
+ * What the screen shows. The welcome keeps only a short calm line; the full
+ * reassurance is spoken, never shown, so a child in distress isn't asked to read.
+ */
+export function shieldShown(step: ShieldStep): string {
+  return step === "welcome" ? "I am here with you." : SHIELD_SCRIPT[step];
+}
+
+const W = SHIELD_SCRIPT.welcome;
+const OPTION_MARKS = [
+  W.indexOf("You can press number 1"),
+  W.indexOf("press number 2"),
+  W.indexOf("or press number 3"),
+  W.length,
+] as const;
+
+/**
+ * Which welcome choice the buddy is naming at this spoken character, so only
+ * that one button pulses. `null` before the choices and once speaking ends.
+ */
+export function optionSpokenAt(charIndex: number): 1 | 2 | 3 | null {
+  const [a, b, c, end] = OPTION_MARKS;
+  if (charIndex < a || charIndex >= end) return null;
+  if (charIndex < b) return 1;
+  if (charIndex < c) return 2;
+  return 3;
+}
+
+/** True while the buddy is explaining the choices (it offers an open hand toward them). */
+export function explainingOptions(charIndex: number): boolean {
+  return optionSpokenAt(charIndex) !== null;
+}
 
 export const LEAF_SCRIPT =
   "Ask a grown-up close by for help. The clock is stopped until you come back.";
