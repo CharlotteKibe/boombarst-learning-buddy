@@ -1,11 +1,10 @@
-import { Leaf, Pause, Shield } from "lucide-react";
+import { Leaf, Shield } from "lucide-react";
 import { useState } from "react";
 
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useBoom, useSessionTimer } from "@/lib/boom-store";
 import { cn } from "@/lib/utils";
 
-import { KidButton } from "./KidButton";
+import { LeafHelp, ShieldHelp } from "./SafetyModal";
 
 interface Props {
   where: string;
@@ -21,7 +20,8 @@ export function HelpButtons({ where, pulse = {}, onPause }: Props) {
   const [open, setOpen] = useState<null | "leaf" | "shield">(null);
 
   const press = (kind: "leaf" | "shield") => {
-    addHelpEvent(kind, where);
+    // Only the green leaf is shared with Parent View. The red shield is never recorded anywhere.
+    if (kind === "leaf") addHelpEvent(where);
     if (typeof window !== "undefined" && "speechSynthesis" in window)
       window.speechSynthesis.cancel();
     onPause?.();
@@ -73,38 +73,9 @@ export function HelpButtons({ where, pulse = {}, onPause }: Props) {
         </div>
       </div>
 
-      <Dialog open={open !== null} onOpenChange={(o) => !o && close()}>
-        <DialogContent className="max-w-md rounded-3xl border-4 border-border bg-card p-8 text-center">
-          <div
-            className={cn(
-              "mx-auto grid size-24 animate-pop-in place-items-center rounded-full",
-              open === "shield" ? "bg-shield" : "bg-leaf",
-            )}
-          >
-            {open === "shield" ? (
-              <Shield className="size-12 text-on-color" strokeWidth={2.5} />
-            ) : (
-              <Pause className="size-12 text-on-color" strokeWidth={2.5} />
-            )}
-          </div>
-          <DialogTitle className="mt-4 font-display text-3xl font-bold text-ink">
-            {open === "shield" ? "Help is on the way." : "Lesson paused"}
-          </DialogTitle>
-          <DialogDescription className="text-lg text-ink/80">
-            {open === "shield"
-              ? "We're connecting you with someone who can help right away. You did the right thing."
-              : "Ask a grown-up close by for help. The clock is stopped until you come back."}
-          </DialogDescription>
-          <KidButton
-            variant={open === "shield" ? "shield" : "leaf"}
-            size="lg"
-            className="mx-auto mt-4"
-            onClick={close}
-          >
-            {open === "shield" ? "Okay" : "Keep going!"}
-          </KidButton>
-        </DialogContent>
-      </Dialog>
+      {/* Mounted only while open, so each press starts fresh. */}
+      {open === "leaf" && <LeafHelp open onClose={close} />}
+      {open === "shield" && <ShieldHelp open onClose={close} />}
     </>
   );
 }

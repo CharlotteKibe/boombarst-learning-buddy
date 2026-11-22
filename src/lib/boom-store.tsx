@@ -25,9 +25,10 @@ import { SESSION_LIMIT_SECONDS, remainingSeconds } from "./session";
 
 export type SubjectId = "math" | "science" | "socialstudies" | "kiswahili";
 export type TopicId = "fractions" | "placevalue" | "numberlines";
+/** A green-leaf press. Red shield presses are confidential and never recorded. */
 export interface HelpEvent {
   id: number;
-  kind: "leaf" | "shield";
+  kind: "leaf";
   at: Date;
   where: string;
 }
@@ -55,7 +56,7 @@ interface BoomState {
   practice: PracticeResult | null;
   setPractice: (p: PracticeResult | null) => void;
   helpEvents: HelpEvent[];
-  addHelpEvent: (kind: HelpEvent["kind"], where: string) => void;
+  addHelpEvent: (where: string) => void;
   resetAll: () => void;
 }
 
@@ -101,9 +102,9 @@ export function BoomProvider({ children }: { children: ReactNode }) {
     return () => window.clearInterval(id);
   }, []);
 
-  const addHelpEvent = useCallback((kind: HelpEvent["kind"], where: string) => {
+  const addHelpEvent = useCallback((where: string) => {
     setHelpEvents((prev) => [
-      { id: Date.now() + Math.random(), kind, at: new Date(), where },
+      { id: Date.now() + Math.random(), kind: "leaf", at: new Date(), where },
       ...prev,
     ]);
   }, []);

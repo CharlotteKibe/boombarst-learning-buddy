@@ -32,5 +32,6 @@ use the editor.
 <!-- AGENT-MEMORY:BEGIN -->
 - Session state (buddy look, lesson choices, practice result, help events, timer) lives in memory only in `src/lib/boom-store.tsx`, provided in `__root.tsx`; never persist to storage or a server — the product promises "Zero Data Stored".
 - Session cap logic lives in `src/lib/session.ts` and is covered by `src/test/session.test.ts`; change both together.
-- The buddy avatar is a layered inline SVG (`BuddyAvatar`) whose colors come from CSS tokens in `src/styles.css`, so new outfits/extras are added as SVG layers, not images.
+- The buddy avatar is a layered inline SVG (`BuddyFigure`) whose colors come from CSS tokens in `src/styles.css`, so new outfits/extras are added as SVG layers, not images.
+- Red shield pathway steps and scripts live in `src/lib/safety-flow.ts` (covered by `src/test/safety-flow.test.ts`) and render in `SafetyModal.tsx`; red shield presses must never reach `helpEvents` or any other state, so Parent View can't show them.
 <!-- AGENT-MEMORY:END -->

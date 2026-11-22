@@ -7,7 +7,6 @@ import {
   Leaf,
   Lock,
   RotateCcw,
-  Shield,
   Star,
   UserRound,
 } from "lucide-react";
@@ -83,7 +82,6 @@ function ParentView() {
   const { character, style, name, voice, subject, topic, practice, helpEvents, resetAll } = useBoom();
   const { elapsed, remaining } = useSessionTimer();
   const voiceLabel = labelForVoice(voice);
-  const shieldCount = helpEvents.filter((e) => e.kind === "shield").length;
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-16 pt-6">
@@ -95,26 +93,6 @@ function ParentView() {
           disappears when the tab is closed.
         </p>
       </div>
-
-      {shieldCount > 0 && (
-        <div
-          role="alert"
-          className="mt-6 flex items-center gap-4 rounded-[2rem] border-4 border-shield bg-peach p-5"
-        >
-          <span className="grid size-14 shrink-0 place-items-center rounded-full bg-shield">
-            <Shield className="size-7 text-on-color" />
-          </span>
-          <div>
-            <p className="font-display text-xl font-bold text-shield-shade">
-              Safety button pressed {shieldCount} {shieldCount === 1 ? "time" : "times"}
-            </p>
-            <p className="text-ink/80">
-              Please check in with your child now. In the full app, your chosen trusted helper is
-              alerted instantly.
-            </p>
-          </div>
-        </div>
-      )}
 
       <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card title="Time today" icon={<Clock className="size-6 text-coral" />}>
@@ -187,34 +165,21 @@ function ParentView() {
         </Card>
 
         <Card
-          title="Help requests"
+          title="Grown-up help requests"
           icon={<Leaf className="size-6 text-leaf" />}
           className="md:col-span-2"
         >
           {helpEvents.length === 0 ? (
-            <p className="text-muted-foreground">No help buttons pressed yet. That's good news!</p>
+            <p className="text-muted-foreground">No green leaf presses yet.</p>
           ) : (
             <ul className="divide-y-2 divide-border">
               {helpEvents.map((e) => (
                 <li key={e.id} className="flex items-center gap-3 py-3">
-                  <span
-                    className={cn(
-                      "grid size-10 shrink-0 place-items-center rounded-full",
-                      e.kind === "shield" ? "bg-shield" : "bg-leaf",
-                    )}
-                  >
-                    {e.kind === "shield" ? (
-                      <Shield className="size-5 text-on-color" />
-                    ) : (
-                      <Leaf className="size-5 text-on-color" />
-                    )}
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-leaf">
+                    <Leaf className="size-5 text-on-color" />
                   </span>
                   <div className="flex-1">
-                    <p className="font-semibold text-ink">
-                      {e.kind === "shield"
-                        ? "Safety alert — trusted helper notified"
-                        : "Asked a grown-up for help"}
-                    </p>
+                    <p className="font-semibold text-ink">Asked a grown-up for help</p>
                     <p className="text-sm text-muted-foreground">During {e.where}</p>
                   </div>
                   <time className="font-display font-semibold tabular-nums text-ink">
