@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { SHIELD_START, isQuiet, nextShield, outcomeFor, type ShieldState } from "@/lib/safety-flow";
+import {
+  SHIELD_SCRIPT,
+  SHIELD_START,
+  isQuiet,
+  nextShield,
+  optionSpokenAt,
+  outcomeFor,
+  shieldShown,
+  type ShieldState,
+} from "@/lib/safety-flow";
 
 const answer = (danger: boolean, talk: boolean): ShieldState => {
   const a = nextShield(SHIELD_START, { type: "help-now" })!;
@@ -47,5 +56,24 @@ describe("red shield pathway", () => {
   it("the buddy goes quiet only after 'not safe to talk out loud'", () => {
     expect(isQuiet(answer(true, false))).toBe(true);
     expect(isQuiet(answer(true, true))).toBe(false);
+  });
+
+  it("the welcome screen shows only 'I am here with you.'", () => {
+    expect(shieldShown("welcome")).toBe("I am here with you.");
+  });
+
+  it("the spoken welcome ends by naming the three choices", () => {
+    expect(SHIELD_SCRIPT.welcome.endsWith(
+      "You can press number 1 to get help, press number 2 to go back to the lesson, or press number 3 if you feel sad or have had thoughts of harming yourself.",
+    )).toBe(true);
+  });
+
+  it("each choice pulses only while the buddy names it, one at a time", () => {
+    const w = SHIELD_SCRIPT.welcome;
+    expect(optionSpokenAt(0)).toBeNull();
+    expect(optionSpokenAt(w.indexOf("to get help"))).toBe(1);
+    expect(optionSpokenAt(w.indexOf("go back to the lesson"))).toBe(2);
+    expect(optionSpokenAt(w.indexOf("feel sad"))).toBe(3);
+    expect(optionSpokenAt(w.length)).toBeNull();
   });
 });

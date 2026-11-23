@@ -1,5 +1,5 @@
 import { ArrowLeft, Check, Phone, PhoneCall, Volume2 } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useSpeaker } from "@/hooks/use-speaker";
@@ -8,8 +8,11 @@ import {
   LEAF_SCRIPT,
   SHIELD_SCRIPT,
   SHIELD_START,
+  explainingOptions,
   isQuiet,
   nextShield,
+  optionSpokenAt,
+  shieldShown,
   type ShieldAction,
   type ShieldState,
 } from "@/lib/safety-flow";
@@ -23,13 +26,25 @@ interface ModalProps {
   onClose: () => void;
 }
 
-/** The active buddy, animated while it talks. */
-function BuddyPanel({ talking }: { talking: boolean }) {
+/** The active buddy, animated while it talks. Calm mode: no bobbing, slow breathing. */
+function BuddyPanel({ talking, calm = false, offering = false }: { talking: boolean; calm?: boolean; offering?: boolean }) {
   const { character, style, name } = useBoom();
   return (
-    <div className="mx-auto flex w-full flex-col items-center rounded-[2rem] bg-stage px-3 pb-3 pt-2">
-      <div className="h-36 w-28 animate-bob sm:h-56 sm:w-40">
-        <BuddyFigure character={character} style={style} talking={talking} className="h-full" />
+    <div
+      className={cn(
+        "mx-auto flex w-full flex-col items-center rounded-[2rem] px-3 pb-3 pt-2",
+        calm ? "bg-card/55" : "bg-stage",
+      )}
+    >
+      <div className={cn("h-36 w-28 sm:h-56 sm:w-40", !calm && "animate-bob")}>
+        <BuddyFigure
+          character={character}
+          style={style}
+          talking={talking}
+          offering={offering}
+          calm={calm}
+          className="h-full"
+        />
       </div>
       <p className="font-display text-lg font-bold text-ink">{name}</p>
     </div>
@@ -41,17 +56,29 @@ function Shell({
   onClose,
   talking,
   lockOutside = false,
+  calm = false,
+  offering = false,
   children,
-}: ModalProps & { talking: boolean; lockOutside?: boolean; children: ReactNode }) {
+}: ModalProps & {
+  talking: boolean;
+  lockOutside?: boolean;
+  calm?: boolean;
+  offering?: boolean;
+  children: ReactNode;
+}) {
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent
         aria-describedby={undefined}
         onInteractOutside={(e) => lockOutside && e.preventDefault()}
-        className="max-h-[92vh] w-[94vw] max-w-2xl overflow-y-auto rounded-3xl border-4 border-border bg-card p-5 sm:p-7"
+        overlayClassName={calm ? "bg-ink/40 backdrop-blur-sm" : undefined}
+        className={cn(
+          "max-h-[92vh] w-[94vw] max-w-2xl overflow-y-auto rounded-3xl border-4 p-5 sm:p-7",
+          calm ? "border-card/80 bg-calm" : "border-border bg-card",
+        )}
       >
         <div className="grid items-center gap-5 sm:grid-cols-[180px_1fr]">
-          <BuddyPanel talking={talking} />
+          <BuddyPanel talking={talking} calm={calm} offering={offering} />
           <div className="flex flex-col gap-4">{children}</div>
         </div>
       </DialogContent>
@@ -59,10 +86,23 @@ function Shell({
   );
 }
 
-function Said({ text, onReplay }: { text: string; onReplay?: (() => void) | undefined }) {
+function Said({
+  text,
+  onReplay,
+  big = false,
+}: {
+  text: string;
+  onReplay?: (() => void) | undefined;
+  big?: boolean;
+}) {
   return (
     <div className="flex items-start gap-3">
-      <DialogTitle className="flex-1 font-display text-xl font-bold leading-snug text-ink sm:text-2xl">
+      <DialogTitle
+        className={cn(
+          "flex-1 font-display font-bold leading-snug text-ink",
+          big ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl",
+        )}
+      >
         {text}
       </DialogTitle>
       {onReplay && (
@@ -111,28 +151,35 @@ function Choice({
   n,
   children,
   tone,
+  pulsing = false,
   onClick,
 }: {
   n: number;
   children: ReactNode;
-  tone: "shield" | "soft" | "sky";
+  tone: "coral" | "soft" | "sky";
+  /** Gently pulses only while the buddy is naming this choice. */
+  pulsing?: boolean;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      data-pulsing={pulsing || undefined}
       className={cn(
-        "chunky flex w-full items-center gap-3 rounded-3xl border-4 px-4 py-3 text-left font-display text-lg font-semibold sm:text-xl",
-        tone === "shield" && "border-shield bg-shield text-on-color [--chunk:var(--shield-shade)]",
-        tone === "soft" && "border-border bg-card text-ink [--chunk:var(--border)]",
-        tone === "sky" && "border-sky bg-sky/30 text-ink [--chunk:var(--sky-shade)]",
+        "chunky flex w-full items-center gap-3 rounded-3xl border-4 px-4 py-3 text-left font-display text-xl font-semibold text-ink sm:text-2xl",
+        tone === "coral" && "border-coral/70 bg-peach [--chunk:var(--coral)] [--pulse:var(--coral)]",
+        tone === "soft" && "border-border bg-card [--chunk:var(--border)] [--pulse:var(--sky-shade)]",
+        tone === "sky" && "border-sky bg-sky/25 [--chunk:var(--sky)] [--pulse:var(--sky-shade)]",
+        pulsing && "animate-gentle-pulse",
       )}
     >
       <span
         className={cn(
           "grid size-10 shrink-0 place-items-center rounded-full font-bold",
-          tone === "shield" ? "bg-card text-shield-shade" : "bg-muted text-ink",
+          tone === "coral" && "bg-coral text-on-color",
+          tone === "soft" && "bg-muted text-ink",
+          tone === "sky" && "bg-sky text-ink",
         )}
       >
         {n}
@@ -173,16 +220,31 @@ export function ShieldHelp({ open, onClose }: ModalProps) {
   const { voice } = useBoom();
   const { speak, stop, speaking } = useSpeaker();
   const [state, setState] = useState<ShieldState>(SHIELD_START);
+  const [cursor, setCursor] = useState(-1);
   const quiet = isQuiet(state);
-  const text = SHIELD_SCRIPT[state.step];
+  const spoken = SHIELD_SCRIPT[state.step];
+  const shown = shieldShown(state.step);
+
+  const sayIt = useCallback(() => {
+    setCursor(-1);
+    speak(spoken, voice, { onProgress: setCursor });
+  }, [speak, spoken, voice]);
 
   useEffect(() => {
     if (!open || quiet) {
       stop();
+      setCursor(-1);
       return;
     }
-    speak(text, voice);
-  }, [open, quiet, text, voice, speak, stop]);
+    sayIt();
+  }, [open, quiet, sayIt, stop]);
+
+  // Each welcome choice pulses only while the buddy is naming it; the buddy holds out
+  // an open hand toward the choices (or the Yes/No) while it explains them.
+  const naming = speaking && state.step === "welcome" ? optionSpokenAt(cursor) : null;
+  const offering =
+    speaking &&
+    (state.step === "welcome" ? explainingOptions(cursor) : state.step === "danger" || state.step === "talk");
 
   const done = () => {
     stop();
@@ -206,14 +268,14 @@ export function ShieldHelp({ open, onClose }: ModalProps) {
     case "welcome":
       body = (
         <div className="flex flex-col gap-3">
-          <Choice n={1} tone="shield" onClick={() => act({ type: "help-now" })}>
-            Get help now
+          <Choice n={1} tone="coral" pulsing={naming === 1} onClick={() => act({ type: "help-now" })}>
+            Help
           </Choice>
-          <Choice n={2} tone="soft" onClick={() => act({ type: "mistake" })}>
-            I pressed by mistake — go back to lesson
+          <Choice n={2} tone="soft" pulsing={naming === 2} onClick={() => act({ type: "mistake" })}>
+            I'm okay — Go back
           </Choice>
-          <Choice n={3} tone="sky" onClick={() => act({ type: "heavy-feeling" })}>
-            I have a heavy feeling in my chest or thoughts of hurting myself
+          <Choice n={3} tone="sky" pulsing={naming === 3} onClick={() => act({ type: "heavy-feeling" })}>
+            I feel sad or scared
           </Choice>
         </div>
       );
@@ -285,8 +347,8 @@ export function ShieldHelp({ open, onClose }: ModalProps) {
   }
 
   return (
-    <Shell open={open} onClose={done} talking={speaking} lockOutside>
-      <Said text={text} onReplay={quiet ? undefined : () => speak(text, voice)} />
+    <Shell open={open} onClose={done} talking={speaking} offering={offering} lockOutside calm>
+      <Said text={shown} big={state.step === "welcome"} onReplay={quiet ? undefined : sayIt} />
       {body}
     </Shell>
   );

@@ -6,6 +6,10 @@ interface Props {
   style: BuddyStyle;
   talking?: boolean;
   waving?: boolean;
+  /** Open hand gently held out toward the right, e.g. toward choices beside the buddy. */
+  offering?: boolean;
+  /** Slower breathing and sway with a soft smile, for quiet, comforting moments. */
+  calm?: boolean;
   className?: string;
 }
 
@@ -200,22 +204,46 @@ function HeadwearLayer({ kind, color }: { kind: BuddyStyle["headwear"]; color: s
 
 /* ---------- Body & clothes ---------- */
 
-function Arm({ side, s, sleeve, waving }: { side: "left" | "right"; s: BuddyStyle; sleeve: string; waving: boolean }) {
+function OpenPalm({ x, skin }: { x: number; skin: string }) {
+  return (
+    <g fill={skin}>
+      {[-6, -2, 2, 6].map((dx) => (
+        <rect key={dx} x={x + dx - 2} y={238} width={4.2} height={dx === -6 || dx === 6 ? 10 : 13} rx={2.1} />
+      ))}
+      <ellipse cx={x + 9} cy={234} rx={3} ry={6} transform={`rotate(-35 ${x + 9} 234)`} />
+      <ellipse cx={x} cy={236} rx={9} ry={8} />
+    </g>
+  );
+}
+
+function Arm({
+  side,
+  s,
+  sleeve,
+  waving,
+  offering = false,
+}: {
+  side: "left" | "right";
+  s: BuddyStyle;
+  sleeve: string;
+  waving: boolean;
+  offering?: boolean;
+}) {
   const x = side === "left" ? 64 : 136;
   const tilt = side === "left" ? 8 : -8;
   const long = s.outfit === "hoodie" || s.outfit === "cardigan";
   return (
-    <g className={cn(side === "right" && waving && "buddy-wave")}>
+    <g className={cn(side === "right" && (waving ? "buddy-wave" : offering && "buddy-offer"))}>
       <g transform={`rotate(${tilt} ${x} 168)`}>
         <rect x={x - 9} y={162} width={18} height={70} rx={9} fill={v(s.skin)} />
         <rect x={x - 10} y={160} width={20} height={long ? 66 : 26} rx={10} fill={sleeve} />
-        <circle cx={x} cy={236} r={10} fill={v(s.skin)} />
+        {offering && !waving ? <OpenPalm x={x} skin={v(s.skin)} /> : <circle cx={x} cy={236} r={10} fill={v(s.skin)} />}
       </g>
     </g>
   );
 }
 
-function Body({ s, waving }: { s: BuddyStyle; waving: boolean }) {
+function Body({ s, waving, offering }: { s: BuddyStyle; waving: boolean; offering: boolean }) {
   const main = v(s.outfitColor);
   const dark = shade(main);
   const under = v("eye-white");
@@ -264,13 +292,23 @@ function Body({ s, waving }: { s: BuddyStyle; waving: boolean }) {
         )}
       </g>
 
-      <Arm side="right" s={s} sleeve={sleeve} waving={waving} />
+      <Arm side="right" s={s} sleeve={sleeve} waving={waving} offering={offering} />
     </g>
   );
 }
 
 /** The full drawn buddy, built from layers so any part can be swapped. */
-function BuddyArt({ s, talking, waving }: { s: BuddyStyle; talking: boolean; waving: boolean }) {
+function BuddyArt({
+  s,
+  talking,
+  waving,
+  offering = false,
+}: {
+  s: BuddyStyle;
+  talking: boolean;
+  waving: boolean;
+  offering?: boolean;
+}) {
   const hair = v(s.hairColor);
   const skin = v(s.skin);
   return (
@@ -278,7 +316,7 @@ function BuddyArt({ s, talking, waving }: { s: BuddyStyle; talking: boolean; wav
       <g key={`hb-${s.hair}`} className="buddy-swap">
         <HairBack s={s} hair={hair} />
       </g>
-      <Body s={s} waving={waving} />
+      <Body s={s} waving={waving} offering={offering} />
       <g className={cn(!waving && "buddy-sway")}>
         <rect x={90} y={134} width={20} height={24} rx={6} fill={shade(skin, 90)} />
         <circle cx={56} cy={106} r={9} fill={skin} />
@@ -296,16 +334,26 @@ function BuddyArt({ s, talking, waving }: { s: BuddyStyle; talking: boolean; wav
 }
 
 /** Animated, fully restylable buddy. Height drives the size; width follows the aspect ratio. */
-export function BuddyFigure({ character, style, talking = false, waving = false, className }: Props) {
+export function BuddyFigure({
+  character,
+  style,
+  talking = false,
+  waving = false,
+  offering = false,
+  calm = false,
+  className,
+}: Props) {
+  // In calm moments a wink or big grin would feel wrong, so the buddy keeps a soft smile.
+  const look = calm ? { ...style, expression: "calm" as const } : style;
   return (
     <svg
       viewBox="0 0 200 320"
       role="img"
       aria-label={`${character.name}, your buddy`}
-      className={cn("mx-auto block aspect-[5/8] overflow-visible drop-shadow-[0_10px_14px_color-mix(in_oklab,var(--ink)_18%,transparent)]", className)}
+      className={cn("mx-auto block aspect-[5/8] overflow-visible", calm && "buddy-calm", "drop-shadow-[0_10px_14px_color-mix(in_oklab,var(--ink)_18%,transparent)]", className)}
     >
       <ellipse cx={100} cy={310} rx={58} ry={8} fill={INK} opacity={0.1} />
-      <BuddyArt s={style} talking={talking} waving={waving} />
+      <BuddyArt s={look} talking={talking} waving={waving} offering={offering} />
     </svg>
   );
 }
