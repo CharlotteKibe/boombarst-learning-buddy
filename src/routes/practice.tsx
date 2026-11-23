@@ -19,13 +19,13 @@ export const Route = createFileRoute("/practice")({
       {
         name: "description",
         content:
-          "Practice fractions with pizzas and chocolate bars, and earn stars with your buddy.",
+          "Practice fractions with mandazi, chapati and chocolate bars, and earn stars with your buddy.",
       },
       { property: "og:title", content: "Fractions practice — Boombarst" },
       {
         property: "og:description",
         content:
-          "Practice fractions with pizzas and chocolate bars, and earn stars with your buddy.",
+          "Practice fractions with mandazi, chapati and chocolate bars, and earn stars with your buddy.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -36,12 +36,13 @@ export const Route = createFileRoute("/practice")({
 
 const CHEERS = ["Yay! That's right!", "Super star!", "You got it!", "Wow, great thinking!"];
 const NUDGES = [
-  "Oops! Count the colored parts and try again.",
-  "Almost! Look at how many pieces there are.",
-  "Try again, you can do it!",
+  "Almost! Look at the whole and try again.",
+  "Almost! Count all the pieces in the whole, then try again.",
+  "Good try! Look at the whole shape and try again.",
 ];
-const pick = (l: string[]) => l[Math.floor(Math.random() * l.length)] ?? l[0] ?? "";
 const say = (f: Fraction) => `${f[0]} out of ${f[1]}`;
+const pick = (l: string[]) => l[Math.floor(Math.random() * l.length)] ?? l[0] ?? "";
+
 
 function Practice() {
   const { character, style, name, voice, setPractice } = useBoom();
@@ -52,7 +53,7 @@ function Practice() {
   const [missedThis, setMissedThis] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
-  const [line, setLine] = useState("Let's play with fractions! Tap the right answer.");
+  const [line, setLine] = useState(`Now for some practice! ${FRACTION_QUESTIONS[0]!.prompt} ${say(FRACTION_QUESTIONS[0]!.target)}?`);
 
   const q = FRACTION_QUESTIONS[Math.min(index, FRACTION_QUESTIONS.length - 1)]!;
   const total = FRACTION_QUESTIONS.length;

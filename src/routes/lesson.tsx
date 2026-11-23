@@ -1,9 +1,17 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ChevronDown, Lock, ThumbsUp, Volume2 } from "lucide-react";
+import { ArrowRight, ChevronDown, Lock, ThumbsUp, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { BuddyFigure } from "@/components/boombarst/BuddyFigure";
+import { Chapati } from "@/components/boombarst/Chapati";
 import { HelpButtons } from "@/components/boombarst/HelpButtons";
+import { KidButton } from "@/components/boombarst/KidButton";
+import {
+  CHAPATI_LINES,
+  CHAPATI_PARTS,
+  nextChapatiStage,
+  type ChapatiStage,
+} from "@/lib/chapati-intro";
 import { useSpeaker } from "@/hooks/use-speaker";
 import { useBoom, type SubjectId, type TopicId } from "@/lib/boom-store";
 import { cn } from "@/lib/utils";
@@ -51,7 +59,7 @@ const SUBJECTS: { id: SubjectId; label: string; emoji: string; tint: string }[] 
 ];
 
 const TOPICS: { id: TopicId; label: string; emoji: string; tint: string; ready: boolean }[] = [
-  { id: "fractions", label: "Fractions", emoji: "🍕", tint: "bg-sunny/40", ready: true },
+  { id: "fractions", label: "Fractions", emoji: "🫓", tint: "bg-sunny/40", ready: true },
   { id: "placevalue", label: "Place Value", emoji: "🧮", tint: "bg-sky/25", ready: false },
   { id: "numberlines", label: "Number lines", emoji: "📏", tint: "bg-mint", ready: false },
 ];
@@ -63,13 +71,14 @@ function Lesson() {
   const { speak, stop, speaking } = useSpeaker();
   const navigate = useNavigate();
 
-  const [step, setStep] = useState<"welcome" | "choose">("welcome");
+  const [step, setStep] = useState<"welcome" | "choose" | "chapati">("welcome");
   const [cursor, setCursor] = useState(-1);
   const [blocked, setBlocked] = useState(false);
   const [burst, setBurst] = useState(0);
   const [hop, setHop] = useState(0);
   const [subjectOpen, setSubjectOpen] = useState(false);
   const [topicOpen, setTopicOpen] = useState(false);
+  const [chapati, setChapati] = useState<ChapatiStage>("whole");
   const [picked, setPicked] = useState<SubjectId | null>(null);
   const timers = useRef<number[]>([]);
 
@@ -127,8 +136,21 @@ function Lesson() {
     setTopic(id);
     setTopicOpen(false);
     setHop((h) => h + 1);
-    say("Fractions! Let's go practice!");
-    later(() => navigate({ to: "/practice" }), 1600);
+    say("Fractions! Yum, let's learn with a chapati!");
+    later(() => {
+      setStep("chapati");
+      setChapati("whole");
+      say(CHAPATI_LINES.whole);
+    }, 1600);
+  };
+
+  const tapChapati = () => {
+    const next = nextChapatiStage(chapati);
+    if (!next) return;
+    stop();
+    setChapati(next);
+    setHop((h) => h + 1);
+    later(() => say(CHAPATI_LINES[next]), 500);
   };
 
   // Pulses follow what the buddy is saying right now.
@@ -149,7 +171,10 @@ function Lesson() {
         character={character}
         style={style}
         talking={speaking}
-        waving={step === "welcome" && (speaking || blocked || cursor <= 0)}
+        waving={
+          (step === "welcome" && (speaking || blocked || cursor <= 0)) ||
+          (step === "chapati" && chapati === "quarters")
+        }
         className="h-full"
       />
     </div>
@@ -211,6 +236,65 @@ function Lesson() {
                 strokeWidth={2.5}
               />
             </button>
+          </div>
+        </section>
+      ) : step === "chapati" ? (
+        <section className="mx-auto max-w-4xl rounded-[2.5rem] border-4 border-border bg-stage p-5 shadow-soft sm:p-8">
+          <div className="grid items-center gap-4 sm:grid-cols-[200px_1fr]">
+            <div className="mx-auto flex flex-col items-center">
+              <div className="h-48 w-36 animate-bob sm:h-64 sm:w-48">{avatar}</div>
+              <p className="font-display text-xl font-bold text-ink">{name}</p>
+            </div>
+            <div className="flex flex-col items-center gap-4">
+              <button
+                type="button"
+                onClick={tapChapati}
+                aria-label={
+                  chapati === "quarters" ? "Chapati in four quarters" : "Tap the chapati to share it"
+                }
+                className={cn(
+                  "relative w-60 rounded-full transition-transform active:scale-95 sm:w-72",
+                  chapati !== "quarters" && !speaking && "animate-attention text-sunny",
+                )}
+              >
+                <Chapati parts={CHAPATI_PARTS[chapati]} />
+                {chapati !== "quarters" && (
+                  <span
+                    aria-hidden
+                    className="absolute -bottom-2 left-1/2 -translate-x-1/2 animate-bob text-5xl"
+                  >
+                    👆
+                  </span>
+                )}
+              </button>
+              <div
+                key={chapati}
+                className="animate-pop-in rounded-full bg-card px-6 py-2 font-display text-3xl font-bold text-ink shadow-pop"
+              >
+                {chapati === "whole" ? "1 whole" : chapati === "halves" ? "½ + ½" : "¼ + ¼ + ¼ + ¼"}
+              </div>
+              <button
+                type="button"
+                onClick={() => say(CHAPATI_LINES[chapati])}
+                aria-label="Hear it again"
+                className="grid size-12 place-items-center rounded-full bg-card text-accent-foreground shadow-pop transition hover:bg-sky/40"
+              >
+                <Volume2 className="size-6" />
+              </button>
+              {chapati === "quarters" && (
+                <KidButton
+                  variant="sunny"
+                  size="lg"
+                  className="animate-pop-in"
+                  onClick={() => {
+                    stop();
+                    navigate({ to: "/practice" });
+                  }}
+                >
+                  Let's practice! <ArrowRight />
+                </KidButton>
+              )}
+            </div>
           </div>
         </section>
       ) : (
