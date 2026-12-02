@@ -55,6 +55,10 @@ interface BoomState {
   setTopic: (t: TopicId | null) => void;
   practice: PracticeResult | null;
   setPractice: (p: PracticeResult | null) => void;
+  additionPractice: PracticeResult | null;
+  setAdditionPractice: (p: PracticeResult | null) => void;
+  sharedChapati: boolean;
+  setSharedChapati: (shared: boolean) => void;
   helpEvents: HelpEvent[];
   addHelpEvent: (where: string) => void;
   resetAll: () => void;
@@ -86,6 +90,8 @@ export function BoomProvider({ children }: { children: ReactNode }) {
   const [subject, setSubject] = useState<SubjectId | null>(null);
   const [topic, setTopic] = useState<TopicId | null>(null);
   const [practice, setPractice] = useState<PracticeResult | null>(null);
+  const [additionPractice, setAdditionPractice] = useState<PracticeResult | null>(null);
+  const [sharedChapati, setSharedChapati] = useState(false);
   const [helpEvents, setHelpEvents] = useState<HelpEvent[]>([]);
 
   // Timer: starts after hydration so server and client both render 30:00 first.
@@ -135,6 +141,8 @@ export function BoomProvider({ children }: { children: ReactNode }) {
     setSubject(null);
     setTopic(null);
     setPractice(null);
+    setAdditionPractice(null);
+    setSharedChapati(false);
     setHelpEvents([]);
     restart();
   }, [restart, setCharacterId]);
@@ -156,11 +164,15 @@ export function BoomProvider({ children }: { children: ReactNode }) {
       setTopic,
       practice,
       setPractice,
+      additionPractice,
+      setAdditionPractice,
+      sharedChapati,
+      setSharedChapati,
       helpEvents,
       addHelpEvent,
       resetAll,
     }),
-    [characterId, setCharacterId, character, style, buddyReady, subject, topic, practice, helpEvents, addHelpEvent, resetAll],
+    [characterId, setCharacterId, character, style, buddyReady, subject, topic, practice, additionPractice, sharedChapati, helpEvents, addHelpEvent, resetAll],
   );
 
   const pausedMs = pausedTotal + (pausedAt !== null ? Math.max(0, now - pausedAt) : 0);

@@ -35,3 +35,7 @@ use the editor.
 - The buddy avatar is a layered inline SVG (`BuddyFigure`) whose colors come from CSS tokens in `src/styles.css`, so new outfits/extras are added as SVG layers, not images.
 - Red shield pathway steps and scripts live in `src/lib/safety-flow.ts` (covered by `src/test/safety-flow.test.ts`) and render in `SafetyModal.tsx`; red shield presses must never reach `helpEvents` or any other state, so Parent View can't show them.
 <!-- AGENT-MEMORY:END -->
+
+- Fraction addition rules live in `src/lib/addition.ts`; a single same-sized whole stays visible during splitting and combining so piece counts retain their meaning.
+- Offline activity content is shared from `src/lib/offline.ts` by the child recap and Parent View to keep both guides consistent.
+- Learning milestones and addition scores use the existing in-memory provider; Parent View reports only completed learning, never safety pathway state.

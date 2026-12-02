@@ -12,9 +12,11 @@ interface Props {
   pulse?: { leaf?: boolean; shield?: boolean };
   /** Called when a button pauses the lesson (e.g. to stop the buddy talking). */
   onPause?: () => void;
+  /** Reserve an opaque footer on the continuation screens, away from the lesson picture. */
+  docked?: boolean;
 }
 
-export function HelpButtons({ where, pulse = {}, onPause }: Props) {
+export function HelpButtons({ where, pulse = {}, onPause, docked = false }: Props) {
   const { addHelpEvent } = useBoom();
   const { pause, resume } = useSessionTimer();
   const [open, setOpen] = useState<null | "leaf" | "shield">(null);
@@ -36,7 +38,7 @@ export function HelpButtons({ where, pulse = {}, onPause }: Props) {
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center pb-4">
+      <div className={cn("pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center pb-4", docked && "border-t-2 border-border bg-background pt-2")}>
         <div className="pointer-events-auto flex items-end gap-6 rounded-full border-4 border-border bg-card/95 px-6 pb-2 pt-3 shadow-soft backdrop-blur sm:gap-10">
           <button
             type="button"

@@ -1,6 +1,6 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, RotateCcw, Star, UserRound } from "lucide-react";
-import { useState } from "react";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { ArrowRight, Coffee, RotateCcw, Star, UserRound } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 
 import { BuddyFigure } from "@/components/boombarst/BuddyFigure";
 import { FractionLabel, FractionShape } from "@/components/boombarst/Fraction";
@@ -8,7 +8,7 @@ import { HelpButtons } from "@/components/boombarst/HelpButtons";
 import { KidButton } from "@/components/boombarst/KidButton";
 import { SpeechBubble } from "@/components/boombarst/SpeechBubble";
 import { useSpeaker } from "@/hooks/use-speaker";
-import { useBoom } from "@/lib/boom-store";
+import { useBoom, useSessionTimer } from "@/lib/boom-store";
 import { FRACTION_QUESTIONS, sameFraction, starsFor, type Fraction } from "@/lib/fractions";
 import { cn } from "@/lib/utils";
 
@@ -45,18 +45,24 @@ const pick = (l: string[]) => l[Math.floor(Math.random() * l.length)] ?? l[0] ??
 
 
 function Practice() {
-  const { character, style, name, voice, setPractice } = useBoom();
-  const { speak, speaking } = useSpeaker();
+  const { character, style, voice, setPractice } = useBoom();
+  const { speak, stop, speaking } = useSpeaker();
+  const { pause, resume } = useSessionTimer();
+  const navigate = useNavigate();
+  const [breaking, setBreaking] = useState(false);
+  const breakActive = useRef(false);
+  useEffect(() => () => { if (breakActive.current) resume(); }, [resume]);
   const [index, setIndex] = useState(0);
   const [wrong, setWrong] = useState<number[]>([]);
   const [solved, setSolved] = useState(false);
   const [missedThis, setMissedThis] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
-  const [line, setLine] = useState(`Now for some practice! ${FRACTION_QUESTIONS[0]!.prompt} ${say(FRACTION_QUESTIONS[0]!.target)}?`);
+  const [line, setLine] = useState("Now for some practice! Tap the picture that shows the fraction.");
 
-  const q = FRACTION_QUESTIONS[Math.min(index, FRACTION_QUESTIONS.length - 1)]!;
+  const q = FRACTION_QUESTIONS[Math.min(index, FRACTION_QUESTIONS.length - 1)];
   const total = FRACTION_QUESTIONS.length;
+  if (!q) return null;
 
   const talk = (text: string) => {
     setLine(text);
@@ -80,14 +86,15 @@ function Practice() {
     if (index + 1 >= total) {
       setFinished(true);
       setPractice({ firstTryCorrect: score, total, finished: true });
-      talk(`Amazing! You earned ${starsFor(score)} stars!`);
+      talk(`Amazing! You earned ${starsFor(score)} stars! You can take a little break: drink water, use the bathroom or stretch. Or let's put our chapati pieces back together!`);
       return;
     }
     setIndex(index + 1);
     setWrong([]);
     setSolved(false);
     setMissedThis(false);
-    const nq = FRACTION_QUESTIONS[index + 1]!;
+    const nq = FRACTION_QUESTIONS[index + 1];
+    if (!nq) return;
     talk(nq.kind === "pick" ? `${nq.prompt} ${say(nq.target)}.` : nq.prompt);
   };
 
@@ -156,7 +163,14 @@ function Practice() {
         </section>
 
         <section className="rounded-[2.5rem] border-4 border-border bg-card p-5 shadow-soft sm:p-8">
-          {finished ? (
+          {breaking ? (
+            <div className="py-6 text-center">
+              <Coffee className="mx-auto size-14 text-sky-shade" />
+              <h2 className="mt-4 text-3xl font-bold text-ink">A little break</h2>
+              <p className="mt-3 text-lg text-muted-foreground">Drink water, use the bathroom or stretch.<br />The clock is paused.</p>
+              <KidButton variant="sunny" className="mt-8" onClick={() => { breakActive.current = false; resume(); stop(); navigate({ to: "/addition" }); }}>I'm back! <ArrowRight /></KidButton>
+            </div>
+          ) : finished ? (
             <div className="py-6 text-center">
               <div className="flex justify-center gap-2">
                 {Array.from({ length: total }, (_, i) => (
@@ -177,7 +191,13 @@ function Practice() {
                 {score} of {total} right on the first try.
               </p>
               <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <KidButton variant="sunny" onClick={restart}>
+                <KidButton variant="sky" className="h-auto min-h-14 py-3" onClick={() => { breakActive.current = true; pause(); setBreaking(true); talk("Take a little break. Drink water, use the bathroom or stretch. The clock is stopped. Tap I'm back when you're ready to put pieces together."); }}>
+                  <Coffee /> Take a break
+                </KidButton>
+                <KidButton asChild variant="sunny" className="h-auto min-h-14 py-3 text-center"><Link to="/addition">Put pieces together <ArrowRight /></Link></KidButton>
+              </div>
+              <div className="mt-5 flex flex-wrap justify-center gap-3">
+                <KidButton variant="soft" onClick={restart}>
                   <RotateCcw /> Play again
                 </KidButton>
                 <KidButton asChild variant="sky">
@@ -279,7 +299,7 @@ function Practice() {
         </section>
       </div>
 
-      <HelpButtons where="Practice · Fractions" />
+      {!breaking && <HelpButtons where="Practice · Fractions" onPause={stop} />}
     </main>
   );
 }

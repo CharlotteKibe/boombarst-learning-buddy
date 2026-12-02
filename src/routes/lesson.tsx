@@ -67,7 +67,7 @@ const TOPICS: { id: TopicId; label: string; emoji: string; tint: string; ready: 
 const BURST_COLORS = ["bg-sunny", "bg-sky", "bg-leaf", "bg-berry", "bg-coral"];
 
 function Lesson() {
-  const { character, style, name, voice, subject, setSubject, setTopic } = useBoom();
+  const { character, style, name, voice, subject, setSubject, setTopic, setSharedChapati } = useBoom();
   const { speak, stop, speaking } = useSpeaker();
   const navigate = useNavigate();
 
@@ -149,6 +149,7 @@ function Lesson() {
     if (!next) return;
     stop();
     setChapati(next);
+    if (next === "quarters") setSharedChapati(true);
     setHop((h) => h + 1);
     later(() => say(CHAPATI_LINES[next]), 500);
   };

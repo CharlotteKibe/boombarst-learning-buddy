@@ -14,6 +14,7 @@ import type { ReactNode } from "react";
 
 import { BuddyFigure } from "@/components/boombarst/BuddyFigure";
 import { KidButton } from "@/components/boombarst/KidButton";
+import { OfflineActivities } from "@/components/boombarst/OfflineActivities";
 import { Progress } from "@/components/ui/progress";
 import { useBoom, useSessionTimer } from "@/lib/boom-store";
 import { voiceLabel as labelForVoice } from "@/lib/buddy";
@@ -79,7 +80,7 @@ function Card({
 }
 
 function ParentView() {
-  const { character, style, name, voice, subject, topic, practice, helpEvents, resetAll } = useBoom();
+  const { character, style, name, voice, subject, topic, practice, additionPractice, sharedChapati, helpEvents, resetAll } = useBoom();
   const { elapsed, remaining } = useSessionTimer();
   const voiceLabel = labelForVoice(voice);
 
@@ -162,6 +163,7 @@ function ParentView() {
               <p className="font-semibold text-muted-foreground">No practice round finished yet.</p>
             )}
           </div>
+          {additionPractice?.finished && <p className="mt-3 font-semibold text-ink">Addition practice: {additionPractice.firstTryCorrect} of {additionPractice.total} right on the first try.</p>}
         </Card>
 
         <Card
@@ -209,6 +211,20 @@ function ParentView() {
           </KidButton>
         </Card>
       </div>
+      <section className="mt-8 border-t-2 border-border pt-8">
+        <h2 className="text-2xl font-bold text-ink">Practice together offline</h2>
+        <div className="my-4 text-lg text-ink">
+          <h3 className="font-bold">What your child learnt today</h3>
+          {sharedChapati || practice?.finished || additionPractice?.finished ? (
+            <ul className="mt-2 list-disc space-y-2 pl-5">
+              {(sharedChapati || practice?.finished) && <li>Fractions are equal parts of one whole; halves and quarters fit back into the whole.</li>}
+              {practice?.finished && <li>Recognised halves, quarters, thirds, fifths and sixths in five practice questions.</li>}
+              {additionPractice?.finished && <li>Added same-sized pieces from the same whole, split a half into two quarters, and put four quarters together to make one whole.</li>}
+            </ul>
+          ) : <p className="mt-2 text-muted-foreground">No fraction activity completed yet. These two activities are ready to try together.</p>}
+        </div>
+        <OfflineActivities parent />
+      </section>
     </main>
   );
 }
