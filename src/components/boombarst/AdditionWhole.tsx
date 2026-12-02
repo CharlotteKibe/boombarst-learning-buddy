@@ -29,7 +29,7 @@ export function AdditionWhole({ question, split, combined, onSplit }: {
       {...(clickable ? { role: "button", tabIndex: 0, "aria-label": "Split the half into two quarters", onClick: onSplit, onKeyDown: (e: React.KeyboardEvent<SVGPathElement>) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSplit(); } }, className: "cursor-pointer outline-none focus-visible:stroke-ink" } : {})} />;
   };
   return (
-    <svg viewBox={bar ? "0 0 280 140" : "0 0 220 220"} className="mx-auto w-full max-w-72" role="img" aria-label={`${question.item}: ${left} quarters plus ${right} quarters, within one whole${needsSplit ? ", tap the big half to split it" : ""}`}>
+    <svg viewBox={bar ? "0 0 280 140" : "0 0 220 220"} className="mx-auto w-full max-w-48 sm:max-w-52" role="img" aria-label={`${question.item}: ${left} quarters plus ${right} quarters, within one whole${needsSplit ? ", tap the big half to split it" : ""}`}>
       {bar ? (
         <>
           <rect x={12} y={24} width={256} height={92} rx={6} fill="var(--muted)" stroke="var(--border)" strokeWidth={3} strokeDasharray="6 5" />
