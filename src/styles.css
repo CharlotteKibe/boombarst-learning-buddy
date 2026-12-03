@@ -363,3 +363,20 @@
   0%, 100% { transform: rotate(-1deg); }
   50% { transform: rotate(1deg); }
 }
+
+/* Short celebration, independent of the lesson’s instructional visuals. */
+.confetti-piece { position: absolute; top: -20px; width: 9px; height: 15px; border-radius: 2px; animation: confetti-fall 2.5s ease-out both; }
+.confetti-colour-0 { background: var(--sunny); }
+.confetti-colour-1 { background: var(--sky); }
+.confetti-colour-2 { background: var(--leaf); }
+.confetti-colour-3 { background: var(--coral); }
+.confetti-colour-4 { background: var(--berry); }
+.confetti-lane-0 { left: 6%; } .confetti-lane-1 { left: 17%; } .confetti-lane-2 { left: 28%; }
+.confetti-lane-3 { left: 39%; } .confetti-lane-4 { left: 50%; } .confetti-lane-5 { left: 61%; }
+.confetti-lane-6 { left: 72%; } .confetti-lane-7 { left: 83%; } .confetti-lane-8 { left: 94%; }
+.confetti-time-0 { animation-delay: 0s; } .confetti-time-1 { animation-delay: .12s; }
+.confetti-time-2 { animation-delay: .24s; } .confetti-time-3 { animation-delay: .36s; } .confetti-time-4 { animation-delay: .48s; }
+@keyframes confetti-fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translate(30px, 75vh) rotate(580deg); opacity: 0; } }
+@keyframes discovery-enter { from { transform: translateY(18px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.discovery-enter { animation: discovery-enter .5s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .celebration { display: none; } .discovery-enter { animation: none; } }

@@ -39,3 +39,4 @@ use the editor.
 - Fraction addition rules live in `src/lib/addition.ts`; a single same-sized whole stays visible during splitting and combining so piece counts retain their meaning.
 - Offline activity content is shared from `src/lib/offline.ts` by the child recap and Parent View to keep both guides consistent.
 - Learning milestones and addition scores use the existing in-memory provider; Parent View reports only completed learning, never safety pathway state.
+- Recap narration is sequenced through `src/lib/recap.ts` using speech completion callbacks; cancel the sequence on navigation or safety help to prevent late speech/reveals, and never narrate offline activity instructions.

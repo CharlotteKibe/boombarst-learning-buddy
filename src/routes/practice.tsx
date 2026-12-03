@@ -1,12 +1,11 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Coffee, RotateCcw, Star, UserRound } from "lucide-react";
+import { ArrowRight, Coffee, RotateCcw, Star, UserRound, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { BuddyFigure } from "@/components/boombarst/BuddyFigure";
 import { FractionLabel, FractionShape } from "@/components/boombarst/Fraction";
 import { HelpButtons } from "@/components/boombarst/HelpButtons";
 import { KidButton } from "@/components/boombarst/KidButton";
-import { SpeechBubble } from "@/components/boombarst/SpeechBubble";
 import { useSpeaker } from "@/hooks/use-speaker";
 import { useBoom, useSessionTimer } from "@/lib/boom-store";
 import { FRACTION_QUESTIONS, sameFraction, starsFor, type Fraction } from "@/lib/fractions";
@@ -41,6 +40,8 @@ const NUDGES = [
   "Good try! Look at the whole shape and try again.",
 ];
 const say = (f: Fraction) => `${f[0]} out of ${f[1]}`;
+const firstQuestion = FRACTION_QUESTIONS[0];
+const FIRST_PROMPT = firstQuestion ? `Now for some practice! ${firstQuestion.prompt} ${firstQuestion.kind === "pick" ? say(firstQuestion.target) : ""}.` : "Let’s practise fractions!";
 const pick = (l: string[]) => l[Math.floor(Math.random() * l.length)] ?? l[0] ?? "";
 
 
@@ -58,7 +59,13 @@ function Practice() {
   const [missedThis, setMissedThis] = useState(false);
   const [score, setScore] = useState(0);
   const [finished, setFinished] = useState(false);
-  const [line, setLine] = useState("Now for some practice! Tap the picture that shows the fraction.");
+  const [line, setLine] = useState(FIRST_PROMPT);
+
+  useEffect(() => {
+    // Wait for the previous screen’s speech cleanup before beginning the first prompt.
+    const timer = window.setTimeout(() => speak(FIRST_PROMPT, voice), 120);
+    return () => window.clearTimeout(timer);
+  }, [speak, voice]);
 
   const q = FRACTION_QUESTIONS[Math.min(index, FRACTION_QUESTIONS.length - 1)];
   const total = FRACTION_QUESTIONS.length;
@@ -86,7 +93,7 @@ function Practice() {
     if (index + 1 >= total) {
       setFinished(true);
       setPractice({ firstTryCorrect: score, total, finished: true });
-      talk(`Amazing! You earned ${starsFor(score)} stars! You can take a little break: drink water, use the bathroom or stretch. Or let's put our chapati pieces back together!`);
+      talk(`Amazing! You earned ${starsFor(score)} stars! You can take a little break: drink water, use the bathroom or stretch. Or let's jump straight to the next fun part — adding fractions!`);
       return;
     }
     setIndex(index + 1);
@@ -105,7 +112,7 @@ function Practice() {
     setMissedThis(false);
     setScore(0);
     setFinished(false);
-    talk("Let's play again! Tap the right answer.");
+    talk(FIRST_PROMPT);
   };
 
   const optionState = (i: number, correct: boolean) =>
@@ -152,22 +159,15 @@ function Practice() {
           <div className="h-40 w-32 shrink-0 animate-bob md:h-56 md:w-44">
             <BuddyFigure character={character} style={style} talking={speaking} className="h-full" />
           </div>
-          <SpeechBubble
-            key={line}
-            tail="left"
-            onReplay={() => speak(line, voice)}
-            className="flex-1 text-base sm:text-lg md:w-full"
-          >
-            {line}
-          </SpeechBubble>
+          <KidButton variant="soft" size="icon" aria-label="Hear it again" onClick={() => speak(line, voice)}><Volume2 /></KidButton>
         </section>
 
-        <section className="rounded-[2.5rem] border-4 border-border bg-card p-5 shadow-soft sm:p-8">
+        <section className="min-w-0 border-t-2 border-border py-5 md:border-t-0 md:border-l-2 md:pl-8">
           {breaking ? (
             <div className="py-6 text-center">
               <Coffee className="mx-auto size-14 text-sky-shade" />
               <h2 className="mt-4 text-3xl font-bold text-ink">A little break</h2>
-              <p className="mt-3 text-lg text-muted-foreground">Drink water, use the bathroom or stretch.<br />The clock is paused.</p>
+
               <KidButton variant="sunny" className="mt-8" onClick={() => { breakActive.current = false; resume(); stop(); navigate({ to: "/addition" }); }}>I'm back! <ArrowRight /></KidButton>
             </div>
           ) : finished ? (
@@ -191,10 +191,10 @@ function Practice() {
                 {score} of {total} right on the first try.
               </p>
               <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <KidButton variant="sky" className="h-auto min-h-14 py-3" onClick={() => { breakActive.current = true; pause(); setBreaking(true); talk("Take a little break. Drink water, use the bathroom or stretch. The clock is stopped. Tap I'm back when you're ready to put pieces together."); }}>
+                <KidButton variant="sky" className="h-auto min-h-14 py-3" onClick={() => { breakActive.current = true; pause(); setBreaking(true); talk("Take a little break. Drink water, use the bathroom or stretch. The clock is stopped. Tap I'm back when you're ready for adding fractions."); }}>
                   <Coffee /> Take a break
                 </KidButton>
-                <KidButton asChild variant="sunny" className="h-auto min-h-14 py-3 text-center"><Link to="/addition">Put pieces together <ArrowRight /></Link></KidButton>
+                <KidButton asChild variant="sunny" className="h-auto min-h-14 py-3 text-center"><Link to="/addition">Adding fractions <ArrowRight /></Link></KidButton>
               </div>
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <KidButton variant="soft" onClick={restart}>
@@ -209,15 +209,7 @@ function Practice() {
             </div>
           ) : (
             <>
-              <p className="text-center font-display text-2xl font-semibold text-ink sm:text-3xl">
-                {q.prompt}{" "}
-                {q.kind === "pick" && (
-                  <FractionLabel
-                    value={q.target}
-                    className="ml-1 align-middle text-3xl text-coral"
-                  />
-                )}
-              </p>
+              {q.kind === "pick" && <div className="text-center"><FractionLabel value={q.target} className="text-4xl text-coral" /></div>}
 
               {q.kind === "name" && (
                 <>

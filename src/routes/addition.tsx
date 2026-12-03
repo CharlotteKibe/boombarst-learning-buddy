@@ -39,7 +39,6 @@ function Addition() {
   const [solved, setSolved] = useState(false);
   const [missed, setMissed] = useState(false);
   const [score, setScore] = useState(0);
-  const [line, setLine] = useState("To add fractions, the pieces must be the same. Tap the big half to make matching quarters.");
   const [audioLine, setAudioLine] = useState(INTRO_LINE);
   const question = phase === "intro" ? INTRO : ADDITION_QUESTIONS[index];
 
@@ -55,13 +54,13 @@ function Addition() {
   const answer = additionAnswer(question);
   const mismatch = question.left[1] !== question.right[1];
   const needsSplit = mismatch && !split;
-  const say = (text: string, shown = text) => { setLine(shown); setAudioLine(text); speak(text, voice); };
+  const say = (text: string) => { setAudioLine(text); speak(text, voice); };
   const cut = () => {
     if (!needsSplit) return;
     setSplit(true);
     if (phase === "intro") {
       setCombined(true);
-      say("Look! The half is now two quarters. One quarter, plus one quarter, plus one quarter makes three quarters. The empty piece still belongs to our whole chapati!", "Three matching quarters. The outline shows our whole chapati.");
+      say("Look! The half is now two quarters. One quarter, plus one quarter, plus one quarter makes three quarters!");
     } else say("Now the pieces match! Two quarters and one quarter. Put them together and count.");
   };
   const startPractice = () => {
@@ -73,7 +72,7 @@ function Addition() {
     if (sameFraction(value, answer)) {
       setSolved(true);
       if (!missed) setScore((s) => s + 1);
-      say(answer[0] === 4 ? "Wonderful! Four quarters make one whole. You put it all back together!" : `Spot on! ${answer[0]} quarters out of four equal pieces in the whole.`);
+      say(answer[0] === 4 ? "Wonderful! Four quarters make one whole. You put it all back together!" : `Good job! ${answer[0]} quarters out of four equal pieces in the whole.`);
     } else {
       setMissed(true);
       say("Almost! Look at the whole and count the coloured quarters. Try again.");
@@ -102,7 +101,6 @@ function Addition() {
         <aside className="flex items-center gap-3 md:flex-col">
           <div className="h-40 w-28 shrink-0 md:h-60 md:w-44"><BuddyFigure character={character} style={style} talking={speaking} offering={phase !== "done"} calm className="h-full" /></div>
           <div className="flex-1 md:w-full">
-            <p className="text-lg font-semibold text-ink" aria-live="polite">{line}</p>
             <KidButton variant="soft" size="icon" aria-label="Hear it again" className="mt-3" onClick={() => speak(audioLine, voice)}><Volume2 /></KidButton>
           </div>
         </aside>
@@ -122,7 +120,6 @@ function Addition() {
                 {solved && <><span>=</span><FractionLabel value={answer} />{answer[0] === 4 && <span className="text-lg">1 whole!</span>}</>}
               </div>
               <AdditionWhole question={question} split={split} combined={combined} onSplit={cut} />
-              <p className="mt-3 text-center text-base font-semibold text-muted-foreground">{needsSplit ? "Tap the big half" : "One whole, with all its pieces"}</p>
               {phase === "intro" ? (
                 <div className="mt-6 text-center">
                   {!split ? <KidButton variant="sky" onClick={cut}>Make the pieces match</KidButton> : <KidButton variant="sunny" onClick={startPractice}>Let's practise! <ArrowRight /></KidButton>}
@@ -131,7 +128,6 @@ function Addition() {
                 <div className="mt-6 text-center">
                   {needsSplit ? <KidButton variant="sky" onClick={cut}>Split the half</KidButton> : !combined ? <KidButton variant="sunny" onClick={() => { setCombined(true); say("How many coloured quarters are there in the whole?"); }}>Put pieces together</KidButton> : (
                     <>
-                      <p className="mb-4 text-xl font-bold text-ink">How much of the whole?</p>
                       <div className="grid grid-cols-3 gap-3">{question.options.map((option) => <KidButton key={option.join("/")} variant={solved && sameFraction(option, answer) ? "leaf" : "soft"} className="h-24 px-3 text-3xl" disabled={solved} onClick={() => choose(option)} aria-label={`${option[0]} out of ${option[1]}`}><FractionLabel value={option} /></KidButton>)}</div>
                     </>
                   )}

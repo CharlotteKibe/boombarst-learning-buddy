@@ -50,7 +50,8 @@ export function useSpeaker() {
     if (typeof window === "undefined") return;
     const id = ++run.current;
     clearTimers();
-    const settings = VOICES.find((v) => v.id === voiceId) ?? VOICES[0]!;
+    const settings = VOICES.find((v) => v.id === voiceId) ?? VOICES[0];
+    if (!settings) return;
     const cps = 14 * settings.rate;
     const startedAt = Date.now();
     let realStart = false;

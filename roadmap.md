@@ -1,7 +1,6 @@
-# Fractions lesson continuation
-- [x] Add optional paused break after introductory practice.
-- [x] Teach chapati addition with matching pieces and a visible whole.
-- [x] Add five guided addition practice exercises.
-- [x] Add What I Learnt Today with exactly two offline activities.
-- [x] Show actual learning and Practice together offline in Parent View.
-- [x] Test and verify the full child-to-parent flow.
+# Practice touchups
+- [x] Start practice narration automatically and remove duplicated instructional text across practice screens.
+- [x] Show two friends joining the chapati story.
+- [x] Update addition transition and Kenyan feedback phrasing.
+- [x] Add celebration, sequential numbered spoken recap, and waving goodbye without reading offline instructions.
+- [x] Test narration and verify the full lesson-to-parent flow.

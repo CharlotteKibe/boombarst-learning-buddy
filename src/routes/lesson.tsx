@@ -3,6 +3,7 @@ import { ArrowRight, ChevronDown, Lock, ThumbsUp, Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { BuddyFigure } from "@/components/boombarst/BuddyFigure";
+import { JoiningFriends } from "@/components/boombarst/JoiningFriends";
 import { Chapati } from "@/components/boombarst/Chapati";
 import { HelpButtons } from "@/components/boombarst/HelpButtons";
 import { KidButton } from "@/components/boombarst/KidButton";
@@ -247,6 +248,7 @@ function Lesson() {
               <p className="font-display text-xl font-bold text-ink">{name}</p>
             </div>
             <div className="flex flex-col items-center gap-4">
+              {chapati !== "whole" && <JoiningFriends />}
               <button
                 type="button"
                 onClick={tapChapati}
