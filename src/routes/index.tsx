@@ -93,7 +93,7 @@ const valueOf = (style: BuddyStyle, key: keyof BuddyStyle) => {
 
 function BuddyStudio() {
   const navigate = useNavigate();
-  const { character, characterId, setCharacterId, style, setStyle, setBuddyReady } = useBoom();
+  const { character, characterId, setCharacterId, style, setStyle, setBuddyReady, beginNewSession } = useBoom();
   const { speak, speaking } = useSpeaker();
   const [tab, setTab] = useState<TabKey>("face");
   const [wave, setWave] = useState(0);
@@ -232,6 +232,7 @@ function BuddyStudio() {
               variant="sky"
               size="lg"
               onClick={() => {
+                beginNewSession();
                 setBuddyReady(true);
                 navigate({ to: "/lesson" });
               }}

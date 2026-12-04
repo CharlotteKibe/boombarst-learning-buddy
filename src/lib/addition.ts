@@ -2,7 +2,7 @@ import type { Fraction } from "./fractions";
 
 export interface AdditionQuestion {
   id: number;
-  item: "Chapati" | "Mandazi" | "Chocolate bar";
+  item: "Chapati" | "Mandazi" | "Chocolate bar" | "Orange" | "Ugali" | "Watermelon";
   left: Fraction;
   right: Fraction;
   options: Fraction[];
@@ -17,15 +17,31 @@ export const ADDITION_QUESTIONS: AdditionQuestion[] = [
   { id: 5, item: "Chapati", left: [3, 4], right: [1, 4], options: [[3, 4], [4, 4], [2, 4]] },
 ];
 
-/** All examples use one same-sized whole, divided into quarters. */
+export const BONUS_QUESTIONS: AdditionQuestion[] = [
+  { id: 101, item: "Orange", left: [1, 3], right: [1, 6], options: [[2, 6], [3, 6], [4, 6]] },
+  { id: 102, item: "Ugali", left: [1, 4], right: [1, 8], options: [[2, 8], [3, 8], [4, 8]] },
+  { id: 103, item: "Watermelon", left: [1, 2], right: [1, 8], options: [[4, 8], [5, 8], [6, 8]] },
+];
+
+/** Every question uses the smaller piece as the common unit within one whole. */
+export function additionParts(question: AdditionQuestion): number {
+  return Math.max(question.left[1], question.right[1]);
+}
+
+export function pieceCount(fraction: Fraction, parts: number): number {
+  return fraction[0] * (parts / fraction[1]);
+}
+
 export function quarterCount(fraction: Fraction): number {
-  return fraction[0] * (4 / fraction[1]);
+  return pieceCount(fraction, 4);
 }
 
 export function additionAnswer(question: AdditionQuestion): Fraction {
-  return [quarterCount(question.left) + quarterCount(question.right), 4];
+  const parts = additionParts(question);
+  return [pieceCount(question.left, parts) + pieceCount(question.right, parts), parts];
 }
 
 export function matchingPieces(question: AdditionQuestion): Fraction[] {
-  return Array.from({ length: additionAnswer(question)[0] }, (): Fraction => [1, 4]);
+  const [count, parts] = additionAnswer(question);
+  return Array.from({ length: count }, (): Fraction => [1, parts]);
 }

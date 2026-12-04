@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -17,10 +18,17 @@ import {
   type VoiceId,
 } from "./buddy";
 import { SESSION_LIMIT_SECONDS, remainingSeconds } from "./session";
+import {
+  clearLatestSession,
+  loadLatestSession,
+  saveLatestSession,
+  type SessionSnapshot,
+} from "./session-storage";
 
 /*
- * Everything lives in memory only — nothing is written to storage or sent anywhere.
- * Closing or refreshing the tab wipes the session ("Zero Data Collected").
+ * The live lesson is in memory. Only its latest parent handoff is kept on this
+ * device, until a new session replaces it or a grown-up clears it. Nothing is
+ * sent anywhere, and confidential safety-pathway activity is never recorded.
  */
 
 export type SubjectId = "math" | "science" | "socialstudies" | "kiswahili";
@@ -57,10 +65,17 @@ interface BoomState {
   setPractice: (p: PracticeResult | null) => void;
   additionPractice: PracticeResult | null;
   setAdditionPractice: (p: PracticeResult | null) => void;
+  bonusPractice: PracticeResult | null;
+  setBonusPractice: (p: PracticeResult | null) => void;
   sharedChapati: boolean;
   setSharedChapati: (shared: boolean) => void;
   helpEvents: HelpEvent[];
   addHelpEvent: (where: string) => void;
+  clearHelpEvents: () => void;
+  /** Elapsed time restored from the latest completed handoff, if any. */
+  restoredElapsed: number | null;
+  /** Replaces the previous on-device handoff while retaining the chosen buddy. */
+  beginNewSession: () => void;
   resetAll: () => void;
 }
 
@@ -91,8 +106,27 @@ export function BoomProvider({ children }: { children: ReactNode }) {
   const [topic, setTopic] = useState<TopicId | null>(null);
   const [practice, setPractice] = useState<PracticeResult | null>(null);
   const [additionPractice, setAdditionPractice] = useState<PracticeResult | null>(null);
+  const [bonusPractice, setBonusPractice] = useState<PracticeResult | null>(null);
   const [sharedChapati, setSharedChapati] = useState(false);
   const [helpEvents, setHelpEvents] = useState<HelpEvent[]>([]);
+  const [restoredElapsed, setRestoredElapsed] = useState<number | null>(null);
+  const [storageReady, setStorageReady] = useState(false);
+
+  // Restore after hydration so the server and first client render stay identical.
+  useEffect(() => {
+    const saved = loadLatestSession();
+    if (saved) {
+      setSubject(saved.subject);
+      setTopic(saved.topic);
+      setPractice(saved.practice);
+      setAdditionPractice(saved.additionPractice);
+      setBonusPractice(saved.bonusPractice);
+      setSharedChapati(saved.sharedChapati);
+      setHelpEvents(saved.helpEvents.map((event) => ({ ...event, at: new Date(event.at) })));
+      setRestoredElapsed(saved.elapsed);
+    }
+    setStorageReady(true);
+  }, []);
 
   // Timer: starts after hydration so server and client both render 30:00 first.
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -114,6 +148,7 @@ export function BoomProvider({ children }: { children: ReactNode }) {
       ...prev,
     ]);
   }, []);
+  const clearHelpEvents = useCallback(() => setHelpEvents([]), []);
 
   const restart = useCallback(() => {
     const t = Date.now();
@@ -134,18 +169,68 @@ export function BoomProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const resetAll = useCallback(() => {
-    setCharacterId("zuri");
-    setStyle(NO_STYLE);
-    setBuddyReady(false);
+  const clearLearning = useCallback(() => {
+    clearLatestSession();
     setSubject(null);
     setTopic(null);
     setPractice(null);
     setAdditionPractice(null);
+    setBonusPractice(null);
     setSharedChapati(false);
     setHelpEvents([]);
+    setRestoredElapsed(null);
+  }, []);
+
+  const beginNewSession = useCallback(() => {
+    clearLearning();
     restart();
-  }, [restart, setCharacterId]);
+  }, [clearLearning, restart]);
+
+  const resetAll = useCallback(() => {
+    setCharacterId("zuri");
+    setStyle(NO_STYLE);
+    setBuddyReady(false);
+    clearLearning();
+    restart();
+  }, [restart, setCharacterId, clearLearning]);
+
+  const pausedMs = pausedTotal + (pausedAt !== null ? Math.max(0, now - pausedAt) : 0);
+  const remaining =
+    startedAt === null ? SESSION_LIMIT_SECONDS : remainingSeconds(startedAt, now, pausedMs);
+  const elapsed = SESSION_LIMIT_SECONDS - remaining;
+  const timeUp = remaining === 0;
+  const hasHandoff = Boolean(
+    subject || topic || sharedChapati || practice || additionPractice || bonusPractice ||
+    helpEvents.length || restoredElapsed !== null || timeUp
+  );
+  const snapshotRef = useRef<SessionSnapshot | null>(null);
+  snapshotRef.current = {
+    version: 1,
+    elapsed: restoredElapsed ?? elapsed,
+    subject,
+    topic,
+    sharedChapati,
+    practice,
+    additionPractice,
+    bonusPractice,
+    helpEvents: helpEvents.map((event) => ({ ...event, at: event.at.toISOString() })),
+  };
+
+  // Save on learning events, when time expires, and when the tab is handed over.
+  useEffect(() => {
+    if (!storageReady) return;
+    if (hasHandoff && snapshotRef.current) saveLatestSession(snapshotRef.current);
+    else clearLatestSession();
+  }, [storageReady, hasHandoff, subject, topic, sharedChapati, practice, additionPractice, bonusPractice, helpEvents, timeUp]);
+
+  useEffect(() => {
+    if (!storageReady) return;
+    const handOff = () => {
+      if (snapshotRef.current && (hasHandoff || elapsed > 0)) saveLatestSession(snapshotRef.current);
+    };
+    window.addEventListener("pagehide", handOff);
+    return () => window.removeEventListener("pagehide", handOff);
+  }, [storageReady, hasHandoff, elapsed]);
 
   const boom = useMemo<BoomState>(
     () => ({
@@ -166,29 +251,31 @@ export function BoomProvider({ children }: { children: ReactNode }) {
       setPractice,
       additionPractice,
       setAdditionPractice,
+      bonusPractice,
+      setBonusPractice,
       sharedChapati,
       setSharedChapati,
       helpEvents,
       addHelpEvent,
+      clearHelpEvents,
+      restoredElapsed,
+      beginNewSession,
       resetAll,
     }),
-    [characterId, setCharacterId, character, style, buddyReady, subject, topic, practice, additionPractice, sharedChapati, helpEvents, addHelpEvent, resetAll],
+    [characterId, setCharacterId, character, style, buddyReady, subject, topic, practice, additionPractice, bonusPractice, sharedChapati, helpEvents, addHelpEvent, clearHelpEvents, restoredElapsed, beginNewSession, resetAll],
   );
 
-  const pausedMs = pausedTotal + (pausedAt !== null ? Math.max(0, now - pausedAt) : 0);
-  const remaining =
-    startedAt === null ? SESSION_LIMIT_SECONDS : remainingSeconds(startedAt, now, pausedMs);
   const timer = useMemo<TimerState>(
     () => ({
       remaining,
-      elapsed: SESSION_LIMIT_SECONDS - remaining,
+      elapsed,
       started: startedAt !== null,
       paused: pausedAt !== null,
       pause,
       resume,
       restart,
     }),
-    [remaining, startedAt, pausedAt, pause, resume, restart],
+    [remaining, elapsed, startedAt, pausedAt, pause, resume, restart],
   );
 
   return (

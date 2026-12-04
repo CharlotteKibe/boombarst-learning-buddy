@@ -35,6 +35,20 @@ export function FractionShape({
   const on: CSSProperties = { ...line, fill: `var(--${color})` };
   const off: CSSProperties = { ...line, fill: "var(--card)" };
 
+  if (spec.type === "triangle") {
+    return (
+      <svg viewBox="0 0 200 200" className={cn("w-full", className)} aria-hidden>
+        <path d="M100 12L188 178H12Z" style={off} />
+        {spec.shaded > 0 && <path d="M100 12V178H12Z" style={on} />}
+        <path d="M100 12L188 178H12Z" fill="none" stroke="var(--ink)" strokeWidth={4} strokeLinejoin="round" />
+        <path d="M100 12V178" fill="none" stroke="var(--ink)" strokeWidth={3} />
+        <g fill="var(--sunny-shade)" opacity={0.65} aria-hidden>
+          <circle cx={69} cy={119} r={6} /><circle cx={85} cy={81} r={4} /><circle cx={48} cy={151} r={5} />
+        </g>
+      </svg>
+    );
+  }
+
   if (spec.type === "bar") {
     const w = 180 / spec.parts;
     return (

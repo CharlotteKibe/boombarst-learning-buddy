@@ -273,7 +273,7 @@ function Practice() {
                       >
                         <FractionShape
                           spec={shape}
-                          color={shape.type === "pie" ? "sky" : "berry"}
+                          color={shape.type === "triangle" ? "sunny" : shape.type === "pie" ? "sky" : "berry"}
                         />
                       </button>
                     );

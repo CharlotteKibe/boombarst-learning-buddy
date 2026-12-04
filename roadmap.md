@@ -1,6 +1,12 @@
-# Practice touchups
-- [x] Start practice narration automatically and remove duplicated instructional text across practice screens.
-- [x] Show two friends joining the chapati story.
-- [x] Update addition transition and Kenyan feedback phrasing.
-- [x] Add celebration, sequential numbered spoken recap, and waving goodbye without reading offline instructions.
-- [x] Test narration and verify the full lesson-to-parent flow.
+# Boombarst finishing changes
+
+- [ ] Face the two lesson friends forward.
+- [ ] Make the practice mandazi triangular.
+- [ ] Add three Star Explorer questions: orange thirds/sixths, ugali quarters/eighths, and watermelon halves/eighths.
+- [ ] Rename Parent View to Parent Hub with a grown-up-and-child icon.
+- [ ] Protect Parent Hub with a changeable four-digit PIN and grown-up reset check.
+- [ ] Keep only the latest learning session on this device until cleared or replaced.
+- [ ] Add the four-step learning journey and compact offline-activity dialog.
+- [ ] Add the exact 116 helpline banner and explanation.
+- [ ] Add a Show a Grown-Up handoff when time is up.
+- [ ] Test the learning, privacy, PIN, and Parent Hub flows end to end.

@@ -1,6 +1,6 @@
 export type Fraction = [number, number];
 export interface ShapeSpec {
-  type: "pie" | "bar";
+  type: "pie" | "bar" | "triangle";
   parts: number;
   shaded: number;
 }
@@ -35,7 +35,7 @@ const pick = (id: number, prompt: string, target: Fraction, shapes: ShapeSpec[])
 export const FRACTION_QUESTIONS: Question[] = [
   pick(1, "Which mandazi shows", [1, 2], [
     { type: "pie", parts: 3, shaded: 1 },
-    { type: "pie", parts: 2, shaded: 1 },
+    { type: "triangle", parts: 2, shaded: 1 },
     { type: "pie", parts: 4, shaded: 1 },
   ]),
   pick(2, "Which chapati shows", [1, 4], [

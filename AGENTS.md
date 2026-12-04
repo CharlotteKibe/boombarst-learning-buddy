@@ -30,13 +30,13 @@ use the editor.
 <!-- LOVABLE:END -->
 
 <!-- AGENT-MEMORY:BEGIN -->
-- Session state (buddy look, lesson choices, practice result, help events, timer) lives in memory only in `src/lib/boom-store.tsx`, provided in `__root.tsx`; never persist to storage or a server — the product promises "Zero Data Stored".
+- Live session state lives in `src/lib/boom-store.tsx`, provided in `__root.tsx`; `src/lib/session-storage.ts` keeps only the latest learning handoff on this device until a new session or parent clears it. Buddy look stays memory-only, nothing is sent to a server, and safety-pathway state is never persisted.
 - Session cap logic lives in `src/lib/session.ts` and is covered by `src/test/session.test.ts`; change both together.
 - The buddy avatar is a layered inline SVG (`BuddyFigure`) whose colors come from CSS tokens in `src/styles.css`, so new outfits/extras are added as SVG layers, not images.
-- Red shield pathway steps and scripts live in `src/lib/safety-flow.ts` (covered by `src/test/safety-flow.test.ts`) and render in `SafetyModal.tsx`; red shield presses must never reach `helpEvents` or any other state, so Parent View can't show them.
+- Red shield pathway steps and scripts live in `src/lib/safety-flow.ts` (covered by `src/test/safety-flow.test.ts`) and render in `SafetyModal.tsx`; red shield presses must never reach `helpEvents`, storage, or any other state, so Parent Hub can't show them.
 <!-- AGENT-MEMORY:END -->
 
 - Fraction addition rules live in `src/lib/addition.ts`; a single same-sized whole stays visible during splitting and combining so piece counts retain their meaning.
 - Offline activity content is shared from `src/lib/offline.ts` by the child recap and Parent View to keep both guides consistent.
-- Learning milestones and addition scores use the existing in-memory provider; Parent View reports only completed learning, never safety pathway state.
+- Learning milestones and addition scores use the provider and latest-session handoff; Parent Hub reports only completed learning, never safety pathway state.
 - Recap narration is sequenced through `src/lib/recap.ts` using speech completion callbacks; cancel the sequence on navigation or safety help to prevent late speech/reveals, and never narrate offline activity instructions.

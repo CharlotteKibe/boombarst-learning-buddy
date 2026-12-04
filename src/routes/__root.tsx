@@ -99,14 +99,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Build a learning buddy and practice Math, Science, Kiswahili and English. Zero ads, zero data stored.",
+          "Build a learning buddy and practise fractions. Zero ads; the latest learning handoff stays only on this device.",
       },
       { name: "author", content: "Boombarst" },
       { property: "og:title", content: "Boombarst — a playful learning buddy for kids" },
       {
         property: "og:description",
         content:
-          "Build a learning buddy and practice Math, Science, Kiswahili and English. Zero ads, zero data stored.",
+          "Build a learning buddy and practise fractions. Zero ads; the latest learning handoff stays only on this device.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

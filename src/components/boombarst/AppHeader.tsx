@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Clock, Pause, ShieldCheck } from "lucide-react";
+import { Clock, Pause, ShieldCheck, UsersRound } from "lucide-react";
 
 import { useSessionTimer } from "@/lib/boom-store";
 import { formatClock } from "@/lib/session";
@@ -11,7 +11,7 @@ const TABS = [
   { to: "/", label: "Buddy Studio", n: 1 },
   { to: "/lesson", label: "Lesson", n: 2 },
   { to: "/practice", label: "Practice", n: 3 },
-  { to: "/parent", label: "Parent View", n: 4 },
+  { to: "/parent", label: "Parent Hub", n: 4 },
 ] as const;
 
 export function PrivacyBadge({ className }: { className?: string }) {
@@ -23,7 +23,7 @@ export function PrivacyBadge({ className }: { className?: string }) {
       )}
     >
       <ShieldCheck className="size-4" />
-      Zero Ads • Zero Data Collected
+      Zero Ads • On-Device Only
     </span>
   );
 }
@@ -93,6 +93,7 @@ export function AppHeader() {
               activeProps={{ className: "bg-accent/25 text-ink" }}
             >
               <span className="mr-1 opacity-60">{t.n}.</span>
+              {t.to === "/parent" && <UsersRound className="mr-1 inline size-4" aria-hidden="true" />}
               {t.label}
             </Link>
           ))}
