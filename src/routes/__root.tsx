@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppHeader } from "@/components/boombarst/AppHeader";
 import { TimeUpOverlay } from "@/components/boombarst/TimeUpOverlay";
 import { BoomProvider } from "@/lib/boom-store";
+import { ParentAccessProvider } from "@/lib/parent-access";
 import {
   clearReloadMarker,
   installStaleChunkRecovery,
@@ -155,12 +156,14 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <BoomProvider>
+        <ParentAccessProvider>
         <div className="min-h-screen">
           <AppHeader />
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
         </div>
         <TimeUpOverlay />
+        </ParentAccessProvider>
       </BoomProvider>
     </QueryClientProvider>
   );

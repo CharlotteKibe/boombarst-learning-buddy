@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { PartyPopper, UsersRound } from "lucide-react";
 
 import { useBoom, useSessionTimer } from "@/lib/boom-store";
+import { isParentArea } from "@/lib/parent-access";
 
 import { BuddyFigure } from "./BuddyFigure";
 import { KidButton } from "./KidButton";
@@ -10,7 +11,7 @@ export function TimeUpOverlay() {
   const { remaining, started } = useSessionTimer();
   const { character, style, beginNewSession } = useBoom();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  if (!started || remaining > 0 || pathname === "/parent") return null;
+  if (!started || remaining > 0 || isParentArea(pathname)) return null;
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-ink/40 p-4 backdrop-blur-sm">
       <div className="w-full max-w-md animate-pop-in rounded-[2.5rem] border-4 border-border bg-sunrise p-8 text-center shadow-soft">

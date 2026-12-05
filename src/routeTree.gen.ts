@@ -11,10 +11,12 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdditionRouteImport } from './routes/addition'
+import { Route as ConversationGuidesRouteImport } from './routes/conversation-guides'
 import { Route as LearntRouteImport } from './routes/learnt'
 import { Route as LessonRouteImport } from './routes/lesson'
 import { Route as ParentRouteImport } from './routes/parent'
 import { Route as PracticeRouteImport } from './routes/practice'
+import { Route as ConversationGuidesNewBabyRouteImport } from './routes/conversation-guides_.new-baby'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -24,6 +26,11 @@ const IndexRoute = IndexRouteImport.update({
 const AdditionRoute = AdditionRouteImport.update({
   id: '/addition',
   path: '/addition',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConversationGuidesRoute = ConversationGuidesRouteImport.update({
+  id: '/conversation-guides',
+  path: '/conversation-guides',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LearntRoute = LearntRouteImport.update({
@@ -46,54 +53,86 @@ const PracticeRoute = PracticeRouteImport.update({
   path: '/practice',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConversationGuidesNewBabyRoute =
+  ConversationGuidesNewBabyRouteImport.update({
+    id: '/conversation-guides_/new-baby',
+    path: '/conversation-guides/new-baby',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/addition': typeof AdditionRoute
+  '/conversation-guides': typeof ConversationGuidesRoute
   '/learnt': typeof LearntRoute
   '/lesson': typeof LessonRoute
   '/parent': typeof ParentRoute
   '/practice': typeof PracticeRoute
+  '/conversation-guides/new-baby': typeof ConversationGuidesNewBabyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/addition': typeof AdditionRoute
+  '/conversation-guides': typeof ConversationGuidesRoute
   '/learnt': typeof LearntRoute
   '/lesson': typeof LessonRoute
   '/parent': typeof ParentRoute
   '/practice': typeof PracticeRoute
+  '/conversation-guides/new-baby': typeof ConversationGuidesNewBabyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/addition': typeof AdditionRoute
+  '/conversation-guides': typeof ConversationGuidesRoute
   '/learnt': typeof LearntRoute
   '/lesson': typeof LessonRoute
   '/parent': typeof ParentRoute
   '/practice': typeof PracticeRoute
+  '/conversation-guides_/new-baby': typeof ConversationGuidesNewBabyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/addition' | '/learnt' | '/lesson' | '/parent' | '/practice'
-  fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/addition' | '/learnt' | '/lesson' | '/parent' | '/practice'
-  id:
-    | '__root__'
+  fullPaths:
     | '/'
     | '/addition'
+    | '/conversation-guides'
     | '/learnt'
     | '/lesson'
     | '/parent'
     | '/practice'
+    | '/conversation-guides/new-baby'
+  fileRoutesByTo: FileRoutesByTo
+  to:
+    | '/'
+    | '/addition'
+    | '/conversation-guides'
+    | '/learnt'
+    | '/lesson'
+    | '/parent'
+    | '/practice'
+    | '/conversation-guides/new-baby'
+  id:
+    | '__root__'
+    | '/'
+    | '/addition'
+    | '/conversation-guides'
+    | '/learnt'
+    | '/lesson'
+    | '/parent'
+    | '/practice'
+    | '/conversation-guides_/new-baby'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdditionRoute: typeof AdditionRoute
+  ConversationGuidesRoute: typeof ConversationGuidesRoute
   LearntRoute: typeof LearntRoute
   LessonRoute: typeof LessonRoute
   ParentRoute: typeof ParentRoute
   PracticeRoute: typeof PracticeRoute
+  ConversationGuidesNewBabyRoute: typeof ConversationGuidesNewBabyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -110,6 +149,13 @@ declare module '@tanstack/react-router' {
       path: '/addition'
       fullPath: '/addition'
       preLoaderRoute: typeof AdditionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/conversation-guides': {
+      id: '/conversation-guides'
+      path: '/conversation-guides'
+      fullPath: '/conversation-guides'
+      preLoaderRoute: typeof ConversationGuidesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/learnt': {
@@ -140,16 +186,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PracticeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/conversation-guides_/new-baby': {
+      id: '/conversation-guides_/new-baby'
+      path: '/conversation-guides/new-baby'
+      fullPath: '/conversation-guides/new-baby'
+      preLoaderRoute: typeof ConversationGuidesNewBabyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdditionRoute: AdditionRoute,
+  ConversationGuidesRoute: ConversationGuidesRoute,
   LearntRoute: LearntRoute,
   LessonRoute: LessonRoute,
   ParentRoute: ParentRoute,
   PracticeRoute: PracticeRoute,
+  ConversationGuidesNewBabyRoute: ConversationGuidesNewBabyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

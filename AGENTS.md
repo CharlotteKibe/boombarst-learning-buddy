@@ -40,3 +40,5 @@ use the editor.
 - Offline activity content is shared from `src/lib/offline.ts` by the child recap and Parent View to keep both guides consistent.
 - Learning milestones and addition scores use the provider and latest-session handoff; Parent Hub reports only completed learning, never safety pathway state.
 - Recap narration is sequenced through `src/lib/recap.ts` using speech completion callbacks; cancel the sequence on navigation or safety help to prevent late speech/reveals, and never narrate offline activity instructions.
+- Parent Hub and conversation guides share an in-memory PIN unlock through `ParentAccessProvider`; lock on return to child screens and refresh, and gate direct guide URLs so sensitive prep never renders before unlock.
+- Conversation content and the pending video URL live in `src/lib/conversations.ts`; use the supplied clip's asset pointer and native video controls, never invent a replacement story or persist guide activity.

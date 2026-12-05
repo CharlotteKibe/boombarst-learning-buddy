@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Ban,
   BookOpen,
@@ -11,6 +11,8 @@ import {
   RotateCcw,
   Star,
   UsersRound,
+  ArrowRight,
+  MessageCircle,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
@@ -25,6 +27,9 @@ import { MASTERY_NOTES, MASTERY_STEPS, masteryLevel } from "@/lib/mastery";
 import { clearParentPin } from "@/lib/parent-pin";
 import { SESSION_LIMIT_SECONDS, formatClock } from "@/lib/session";
 import { cn } from "@/lib/utils";
+import { useParentAccess } from "@/lib/parent-access";
+import { CONVERSATIONS } from "@/lib/conversations";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/parent")({
   head: () => ({
@@ -72,9 +77,9 @@ function ParentHub() {
     helpEvents, clearHelpEvents, restoredElapsed, resetAll,
   } = useBoom();
   const { elapsed } = useSessionTimer();
-  const [unlocked, setUnlocked] = useState(false);
+  const { unlocked, unlock, lock } = useParentAccess();
   const [changePin, setChangePin] = useState(false);
-  if (!unlocked) return <ParentGate onUnlock={() => setUnlocked(true)} />;
+  if (!unlocked) return <ParentGate onUnlock={unlock} />;
 
   const shownElapsed = restoredElapsed ?? elapsed;
   const shownRemaining = Math.max(0, SESSION_LIMIT_SECONDS - shownElapsed);
@@ -90,6 +95,19 @@ function ParentHub() {
       </div>
 
       <HelplineBanner />
+
+      <section className="mt-6 border-y-2 border-border py-7 sm:py-8" aria-labelledby="conversations-heading">
+        <div className="flex items-start gap-3">
+          <span className="grid size-12 shrink-0 place-items-center rounded-full bg-peach text-coral-shade"><MessageCircle className="size-6" /></span>
+          <div>
+            <h2 id="conversations-heading" className="text-2xl font-semibold text-ink sm:text-3xl">{CONVERSATIONS.title}</h2>
+            <p className="mt-2 text-lg font-semibold text-primary">{CONVERSATIONS.subtitle}</p>
+          </div>
+        </div>
+        <p className="mt-4 max-w-3xl text-lg text-muted-foreground">{CONVERSATIONS.description}</p>
+        <p className="mt-3 text-sm text-muted-foreground">Welcoming a New Baby · Big Feelings · Body Boundaries</p>
+        <Button asChild size="lg" className="mt-5 min-h-11"><Link to="/conversation-guides">Explore Guides <ArrowRight /></Link></Button>
+      </section>
 
       <div className="mt-6 grid items-start gap-6 md:grid-cols-2">
         <Card title="Time today" icon={<Clock className="size-6 text-coral" />}>
@@ -149,7 +167,7 @@ function ParentHub() {
           </ul>
           <div className="mt-6 flex flex-wrap gap-3">
             <KidButton variant="soft" size="sm" onClick={() => setChangePin(true)}>Change PIN</KidButton>
-            <KidButton variant="soft" size="sm" onClick={() => { resetAll(); clearParentPin(); setUnlocked(false); }}><RotateCcw /> Clear all & start fresh</KidButton>
+            <KidButton variant="soft" size="sm" onClick={() => { resetAll(); clearParentPin(); lock(); }}><RotateCcw /> Clear all & start fresh</KidButton>
           </div>
         </Card>
       </div>
