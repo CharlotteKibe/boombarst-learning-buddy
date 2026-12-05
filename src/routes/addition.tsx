@@ -8,6 +8,7 @@ import { FractionLabel } from "@/components/boombarst/Fraction";
 import { HelpButtons } from "@/components/boombarst/HelpButtons";
 import { KidButton } from "@/components/boombarst/KidButton";
 import { useSpeaker } from "@/hooks/use-speaker";
+import { playApplause } from "@/lib/applause";
 import {
   ADDITION_QUESTIONS,
   ADDITION_RULE,
@@ -96,7 +97,7 @@ function Addition() {
   const startPractice = () => {
     resetRound();
     setPhase("practice");
-    say("Let's practise! Put these two chapati quarters together, then count the coloured pieces.");
+    say("Let's practise! Tap the yellow button to put these two chapati quarters together, then count the coloured pieces.");
   };
 
   const startBonus = () => {
@@ -129,7 +130,8 @@ function Addition() {
       } else {
         setPhase("done");
         setAdditionPractice({ firstTryCorrect: score, total: ADDITION_QUESTIONS.length, finished: true });
-        say("You kept trying and put the pieces together! Would you like three Star Explorer bonus challenges?");
+        playApplause();
+        say("Fantastic job, super star! You kept trying and put all the pieces back together. Would you like to unlock extra stars in our Star Explorer section?");
       }
       return;
     }
