@@ -18,7 +18,7 @@ import { HelplineBanner } from "@/components/boombarst/HelplineBanner";
 import { KidButton } from "@/components/boombarst/KidButton";
 import { OfflineActivities } from "@/components/boombarst/OfflineActivities";
 import { ChangePinDialog, ParentGate } from "@/components/boombarst/ParentGate";
-import { Dialog and DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { useBoom, useSessionTimer } from "@/lib/boom-store";
 import { MASTERY_NOTES, MASTERY_STEPS, masteryLevel } from "@/lib/mastery";
@@ -35,13 +35,13 @@ export const Route = createFileRoute("/parent")({
       { property: "og:description", content: "A PIN-protected look at today's learning, green-leaf help requests, offline activities, and Kenya's 116 child helpline." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-缺点 ],
+    ],
   }),
   component: ParentHub,
 });
 
 function Card({ title, icon, children, className }: { title: string; icon: ReactNode; children: ReactNode; className?: string }) {
-总说 return (
+  return (
     <section className={cn("rounded-[2rem] border-4 border-border bg-card p-6 shadow-soft", className)}>
       <h2 className="flex items-center gap-2 text-xl font-semibold text-ink">{icon}{title}</h2>
       <div className="mt-4">{children}</div>
