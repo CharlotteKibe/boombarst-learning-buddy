@@ -1,6 +1,4 @@
-# Boombarst conversation guides
+# Watch Together video
 
-- [ ] Add the compact Parent Hub section with the agreed wording.
-- [ ] Add topic previews and the interactive new-baby parent guide.
-- [ ] Prepare Watch Together for the user's video (video upload pending).
-- [ ] Verify PIN protection, navigation, copying, and mobile layout.
+- [x] Connect the supplied new-baby video to the existing player.
+- [x] Verify parent unlock, video playback, and return to the guide.

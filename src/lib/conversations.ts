@@ -1,3 +1,5 @@
+import newBabyVideo from "@/assets/welcoming-new-baby.mp4.asset.json";
+
 export const CONVERSATIONS = {
   title: "Tough Conversations Made Easy",
   subtitle: "Helping you find the words for life's big conversations",
@@ -23,8 +25,7 @@ export const NEW_BABY = {
   ],
 };
 
-// Replace with the supplied clip's asset-pointer URL once the parent uploads it.
-export const NEW_BABY_VIDEO: { url: string | null } = { url: null };
+export const NEW_BABY_VIDEO: { url: string | null } = { url: newBabyVideo.url };
 
 export const PREVIEW_TOPICS = [
   { title: "Body Boundaries & Safe Secrets", category: "Safety & Autonomy", description: "Teaching kids that their body belongs to them, without fear or shame." },
