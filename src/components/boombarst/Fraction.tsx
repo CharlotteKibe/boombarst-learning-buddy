@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useId, type CSSProperties } from "react";
 
 import type { Fraction, ShapeSpec } from "@/lib/fractions";
 import { cn } from "@/lib/utils";
@@ -26,12 +26,15 @@ const line: CSSProperties = { stroke: "var(--ink)", strokeWidth: 3, strokeLinejo
 export function FractionShape({
   spec,
   color = "coral",
+  chocolate = false,
   className,
 }: {
   spec: ShapeSpec;
   color?: string;
+  chocolate?: boolean;
   className?: string;
 }) {
+  const gradientId = useId();
   const on: CSSProperties = { ...line, fill: `var(--${color})` };
   const off: CSSProperties = { ...line, fill: "var(--card)" };
 
@@ -51,6 +54,34 @@ export function FractionShape({
 
   if (spec.type === "bar") {
     const w = 180 / spec.parts;
+    if (chocolate) {
+      return (
+        <svg viewBox="0 0 200 90" className={cn("w-full", className)} aria-hidden data-testid="chocolate-bar">
+          <defs>
+            <linearGradient id={`${gradientId}-milk`} x2="0" y2="1">
+              <stop stopColor="var(--chocolate-milk-light)" />
+              <stop offset="1" stopColor="var(--chocolate-milk)" />
+            </linearGradient>
+            <linearGradient id={`${gradientId}-dark`} x2="0" y2="1">
+              <stop stopColor="var(--chocolate-dark-light)" />
+              <stop offset="1" stopColor="var(--chocolate-dark)" />
+            </linearGradient>
+          </defs>
+          <rect x={10} y={18} width={180} height={60} rx={5} fill="var(--chocolate-edge)" />
+          {Array.from({ length: spec.parts }, (_, i) => (
+            <g key={i} data-piece={i < spec.shaded ? "dark" : "milk"}>
+              <rect x={10 + i * w} y={12} width={w} height={60} rx={3}
+                fill={`url(#${gradientId}-${i < spec.shaded ? "dark" : "milk"})`}
+                stroke="var(--chocolate-edge)" strokeWidth={2} />
+              <rect x={15 + i * w} y={18} width={w - 10} height={46} rx={2}
+                fill="none" stroke="var(--chocolate-edge)" strokeWidth={1.5} opacity={0.65} />
+              <path d={`M${17 + i * w} 61V20H${i * w + w + 3}`}
+                fill="none" stroke="var(--chocolate-highlight)" strokeWidth={2} opacity={0.45} />
+            </g>
+          ))}
+        </svg>
+      );
+    }
     return (
       <svg viewBox="0 0 200 90" className={cn("w-full", className)} aria-hidden>
         {Array.from({ length: spec.parts }, (_, i) => (

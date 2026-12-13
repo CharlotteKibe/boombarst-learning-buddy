@@ -138,6 +138,12 @@
   --cream: oklch(0.975 0.018 235);
   --ink: oklch(0.29 0.08 258);
   --on-color: oklch(0.995 0.006 86);
+  --chocolate-milk: #8b4513;
+  --chocolate-milk-light: #b87949;
+  --chocolate-dark: #3d1e0b;
+  --chocolate-dark-light: #65351d;
+  --chocolate-edge: #32190d;
+  --chocolate-highlight: #e5ac78;
 
   --coral: oklch(0.7 0.18 36);
   --coral-shade: oklch(0.56 0.17 32);

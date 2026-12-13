@@ -221,6 +221,7 @@ function Practice() {
                   >
                     <FractionShape
                       spec={q.shape}
+                      chocolate={q.id === 3}
                       color={q.shape.type === "pie" ? "sunny" : "coral"}
                     />
                   </div>
@@ -273,6 +274,7 @@ function Practice() {
                       >
                         <FractionShape
                           spec={shape}
+                          chocolate={q.id === 3}
                           color={shape.type === "triangle" ? "sunny" : shape.type === "pie" ? "sky" : "berry"}
                         />
                       </button>
