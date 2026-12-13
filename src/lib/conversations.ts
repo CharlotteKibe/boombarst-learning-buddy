@@ -1,4 +1,4 @@
-import newBabyVideo from "@/assets/welcoming-new-baby.mp4.asset.json";
+import newBabyVideo from "@/assets/welcoming-new-baby-updated.mp4.asset.json";
 
 export const CONVERSATIONS = {
   title: "Tough Conversations Made Easy",
